@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f1a17">
+<title>BarCost</title>
+<link rel="manifest" href="manifest.webmanifest" crossorigin="use-credentials">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f5f2ed;--card:#fff;--ink:#1f1a17;--muted:#77706a;--line:#e7e1d8;--acc:#b4541f;--acc-ink:#fff;--acc-soft:#f8e7db;--ok:#2e7d4f;--ok-soft:#e1f2e7;--warn:#a86a10;--warn-soft:#fbefd6;--bad:#b9382b;--bad-soft:#fbe2df;--chip:#efeae2;--shadow:0 1px 2px rgba(0,0,0,.05)}
+@media (prefers-color-scheme:dark){:root{--bg:#161311;--card:#211d1a;--ink:#f2ece5;--muted:#a59c93;--line:#35302b;--acc:#e07a3f;--acc-ink:#1a120c;--acc-soft:#3a271b;--ok:#5dbb82;--ok-soft:#1d3125;--warn:#e0a548;--warn-soft:#3a2e17;--bad:#ef7b6e;--bad-soft:#3d201c;--chip:#2c2723;--shadow:none}}
+[hidden]{display:none!important}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:10;background:var(--bg);display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--line)}
+header h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.01em}
+.iconbtn{border:0;background:var(--chip);color:var(--ink);width:36px;height:36px;border-radius:10px;font-size:18px;display:grid;place-items:center;cursor:pointer;flex:none}
+main{padding:12px 12px calc(84px + env(safe-area-inset-bottom));max-width:720px;margin:0 auto}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;z-index:10;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs button{flex:1;border:0;background:none;color:var(--muted);padding:8px 0 9px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav.tabs button span{font-size:20px;line-height:1}
+nav.tabs button.on{color:var(--acc);font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 10px;font-weight:600;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.row{display:flex;align-items:center;gap:8px}
+.between{justify-content:space-between}
+.wrap{flex-wrap:wrap}
+.grow{flex:1;min-width:0}
+.muted{color:var(--muted)}
+.small{font-size:13px}
+.tiny{font-size:12px}
+.right{text-align:right}
+.b{font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+.list{margin:0 -14px}
+.li{display:flex;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--line);cursor:pointer}
+.li:first-child{border-top:0}
+.li .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .s{font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;margin-bottom:10px;scrollbar-width:none}
+.chip{border:0;background:var(--chip);color:var(--ink);padding:7px 12px;border-radius:999px;font-size:13px;white-space:nowrap;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg)}
+.badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--muted);font-weight:600;vertical-align:middle}
+.badge.draft{background:var(--chip)}
+.badge.testing{background:var(--warn-soft);color:var(--warn)}
+.badge.confirmed{background:var(--ok-soft);color:var(--ok)}
+.badge.archived{background:var(--chip);color:var(--muted);text-decoration:line-through}
+.badge.current{background:var(--ok-soft);color:var(--ok)}
+.badge.upcoming{background:var(--acc-soft);color:var(--acc)}
+.badge.past{background:var(--chip);color:var(--muted)}
+.badge.error{background:var(--bad-soft);color:var(--bad)}
+.badge.main{background:var(--acc-soft);color:var(--acc)}
+.good{color:var(--ok)}.warnc{color:var(--warn)}.badc{color:var(--bad)}
+.btn{border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 14px;border-radius:11px;font-size:14px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.danger{color:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:9px}
+.btn.block{width:100%}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+label.f{display:block;margin-bottom:10px}
+label.f>span{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-width:0}
+textarea{min-height:70px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 8px}
+.search{margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat{background:var(--bg);border-radius:10px;padding:9px 10px}
+.stat .k{font-size:12px;color:var(--muted)}
+.stat .v{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.stat.hl{background:var(--acc-soft)}
+.line{display:grid;grid-template-columns:1fr 72px 62px 64px 28px;gap:6px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.line:first-of-type{border-top:0}
+.line .n{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.line .n small{display:block;font-weight:400;color:var(--muted);font-size:11.5px}
+.line input,.line select{padding:7px 6px;font-size:14px}
+.x{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:0}
+.empty{text-align:center;padding:26px 10px;color:var(--muted)}
+.offer{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.hist{font-size:13px;margin-top:6px}
+.hist .h{display:flex;gap:8px;padding:4px 0;border-top:1px dashed var(--line)}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:720px;max-height:88vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.sheet h3{margin:0 0 12px;font-size:17px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:4px}
+.legend i{display:inline-block;width:10px;height:3px;border-radius:2px;margin-right:4px;vertical-align:middle}
+svg.chart{width:100%;height:auto;display:block}
+svg.chart text{fill:var(--muted);font-size:10px}
+svg.chart .g{stroke:var(--line)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(80px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;z-index:60}
+.kv{display:flex;justify-content:space-between;padding:5px 0;border-top:1px solid var(--line);font-variant-numeric:tabular-nums}
+.kv:first-child{border-top:0}
+.kv.big{font-size:17px;font-weight:700}
+hr{border:0;border-top:1px solid var(--line);margin:10px 0}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<header><button class="iconbtn" id="back" onclick="App.back()" hidden aria-label="Back">‹</button><h1 id="title">BarCost</h1><span id="hdr"></span></header>
+<main id="main"></main>
+<nav class="tabs" id="tabs"></nav>
+<div id="sheet"></div>
+<script>
+'use strict';
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const today=()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)};
+const num=v=>{if(v===''||v==null)return NaN;const n=parseFloat(String(v).replace(',','.'));return n};
+const fin=n=>typeof n==='number'&&isFinite(n);
+const EUR=new Intl.NumberFormat('pt-PT',{style:'currency',currency:'EUR'});
+const money=n=>fin(n)?EUR.format(n):'—';
+const pct=n=>fin(n)?n.toFixed(1)+'%':'—';
+const dmy=d=>d?d.split('-').reverse().join('/'):'';
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const byId=(l,id)=>l.find(x=>x.id===id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const vIn=v=>fin(v)?String(+v.toFixed(4)):'';
+const COLORS=['#c2622a','#2f6f9f','#4f8a3c','#8a4fa3','#b08a1e'];
+
+const UNITS={g:{d:'m',f:1},kg:{d:'m',f:1000},ml:{d:'v',f:1},cl:{d:'v',f:10},L:{d:'v',f:1000},un:{d:'c',f:1}};
+const DIMS={m:{label:'Weight',base:'g',units:['g','kg'],per:'kg',perF:1000},v:{label:'Volume',base:'ml',units:['ml','cl','L'],per:'L',perF:1000},c:{label:'Units',base:'un',units:['un'],per:'un',perF:1}};
+const STATUSES=['draft','testing','confirmed','archived'];
+const MSTAT=['current','upcoming','past'];
+const ROLES={main:0,secondary:1,backup:2};
+
+/* ---------- storage ---------- */
+let S=null;
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open('barcost',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbGet(k){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+async function idbSet(k,v){const db=await idb();return new Promise((res,rej)=>{const t=db.transaction('kv','readwrite');t.objectStore('kv').put(v,k);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+let saveT;
+function save(){clearTimeout(saveT);saveT=setTimeout(persist,250)}
+async function persist(){const json=JSON.stringify(S);try{await idbSet('state',json)}catch(e){}try{localStorage.setItem('barcost',json)}catch(e){}}
+async function load(){
+  let raw=null;
+  try{raw=await idbGet('state')}catch(e){}
+  if(!raw){try{raw=localStorage.getItem('barcost')}catch(e){}}
+  try{S=raw?JSON.parse(raw):null}catch(e){S=null}
+  if(!S||!S.vatRates)S=defaults();
+  migrate();
+  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+}
+function migrate(){for(const k of ['suppliers','products','preps','recipes','menus','vatRates','categories','presets'])S[k]=S[k]||[];S.settings=Object.assign({costingMode:'main',alertPct:10,roundTo:0.5,lastBackup:null},S.settings||{})}
+function defaults(){
+  const v6=uid()+'a',v13=uid()+'b',v23=uid()+'c';
+  return {version:1,settings:{costingMode:'main',alertPct:10,roundTo:0.5,lastBackup:null},
+    vatRates:[{id:v6,name:'Reduced',rate:6},{id:v13,name:'Intermediate',rate:13},{id:v23,name:'Standard',rate:23}],
+    categories:[['Fruit & veg',v6],['Meat & fish',v6],['Dairy & eggs',v6],['Dry goods',v6],['Spirits',v23],['Wine',v13],['Beer',v23],['Soft drinks & mixers',v23],['Cleaning & disposables',v23],['Other',v23]].map(([name,vatId],i)=>({id:uid()+i,name,vatId})),
+    presets:[['Food',v13,30],['Cocktails',v23,20],['Spirits (serve)',v23,20],['Wine & beer',v23,30],['Soft drinks',v23,25]].map(([name,vatId,targetPct],i)=>({id:uid()+'p'+i,name,vatId,targetPct})),
+    suppliers:[],products:[],preps:[],recipes:[],menus:[]};
+}
+
+/* ---------- cost engine ---------- */
+const vatOf=id=>{const v=byId(S.vatRates,id);return v?+v.rate:0};
+const catOf=p=>byId(S.categories,p.categoryId);
+const productVatId=p=>p.vatId||(catOf(p)||{}).vatId;
+const productVat=p=>vatOf(productVatId(p));
+function priceAt(o,d){let best=null;for(const h of o.history){if(h.date<=d&&(!best||h.date>=best.date))best=h}return best}
+function entryUnitCost(p,o,h){if(!h)return null;const size=h.size??o.packSize,unit=UNITS[h.unit??o.packUnit];if(!unit||!(size>0)||!fin(h.gross))return null;const net=h.gross/(1+productVat(p)/100);const y=(p.yieldPct>0?p.yieldPct:100)/100;return net/(size*unit.f)/y}
+const offerUnitCost=(p,o,d)=>entryUnitCost(p,o,priceAt(o,d));
+function productOffer(p,d,mode){mode=mode||S.settings.costingMode;const pr=p.offers.map(o=>({o,c:offerUnitCost(p,o,d)})).filter(x=>fin(x.c));if(!pr.length)return null;if(mode==='cheapest')return pr.reduce((a,b)=>b.c<a.c?b:a);pr.sort((a,b)=>ROLES[a.o.role]-ROLES[b.o.role]);return pr[0]}
+const productCost=(p,d,mode)=>{const x=productOffer(p,d,mode);return x?x.c:NaN};
+const refOf=it=>it.t==='p'?byId(S.products,it.id):byId(S.preps,it.id);
+function refDim(it){const r=refOf(it);if(!r)return null;return it.t==='p'?r.dim:(UNITS[r.yieldUnit]||{}).d}
+function refCost(it,d,st){const r=refOf(it);if(!r)return NaN;return it.t==='p'?productCost(r,d):prepCost(r,d,st)}
+function unitEq(p){if(p.unitSize>0&&UNITS[p.unitSizeUnit]&&UNITS[p.unitSizeUnit].d!=='c'){const u=UNITS[p.unitSizeUnit];return{base:p.unitSize*u.f,d:u.d}}if(p.dim!=='c'){const o=p.offers.find(o=>o.role==='main')||p.offers[0];if(o&&o.packSize>0&&UNITS[o.packUnit]&&UNITS[o.packUnit].d===p.dim)return{base:o.packSize*UNITS[o.packUnit].f,d:p.dim,auto:true}}return null}
+function refUnits(it){const r=refOf(it);if(!r)return[it.unit];if(it.t==='s'){const d=(UNITS[r.yieldUnit]||{}).d;return d?DIMS[d].units:[it.unit]}const own=DIMS[r.dim].units;const eq=unitEq(r);if(!eq)return own;return r.dim==='c'?[...own,...DIMS[eq.d].units]:[...own,'un']}
+function productItemCost(p,it,d){const u=UNITS[it.unit];if(!u||!fin(it.qty))return NaN;const per=productCost(p,d);if(!fin(per))return NaN;const q=it.qty*u.f;if(u.d===p.dim)return per*q;const eq=unitEq(p);if(!eq)return NaN;const y=(p.yieldPct>0?p.yieldPct:100)/100;if(p.dim==='c'&&u.d===eq.d)return per*q/eq.base;if(u.d==='c'&&eq.d===p.dim)return per*y*eq.base*q;return NaN}
+function itemCost(it,d,st=[]){if(it.t==='p'){const p=byId(S.products,it.id);return p?productItemCost(p,it,d):NaN}const u=UNITS[it.unit];if(!u||u.d!==refDim(it)||!fin(it.qty))return NaN;return refCost(it,d,st)*it.qty*u.f}
+function prepCost(s,d,st=[]){if(st.includes(s.id))return NaN;const s2=[...st,s.id];if(!s.items.length)return NaN;const tot=sum(s.items.map(i=>itemCost(i,d,s2)));const y=s.yieldQty*((UNITS[s.yieldUnit]||{}).f||NaN);return y>0?tot/y:NaN}
+const batchCost=(items,d)=>items.length?sum(items.map(i=>itemCost(i,d))):NaN;
+const recipeCost=(r,d)=>batchCost(r.items,d)/(r.portions>0?r.portions:1);
+function prepDependsOn(s,target,seen=new Set()){if(!s)return false;if(s.id===target)return true;if(seen.has(s.id))return false;seen.add(s.id);return s.items.some(i=>i.t==='s'&&prepDependsOn(byId(S.preps,i.id),target,seen))}
+function productsUsed(items,set=new Set(),seen=new Set()){for(const i of items){if(i.t==='p')set.add(i.id);else if(!seen.has(i.id)){seen.add(i.id);const s=byId(S.preps,i.id);if(s)productsUsed(s.items,set,seen)}}return set}
+function usesRef(items,t,id,seen=new Set()){return items.some(i=>(i.t===t&&i.id===id)||(i.t==='s'&&!seen.has(i.id)&&(seen.add(i.id),usesRef((byId(S.preps,i.id)||{items:[]}).items,t,id,seen))))}
+function usedIn(t,id){return{preps:S.preps.filter(s=>s.id!==id&&usesRef(s.items,t,id)),recipes:S.recipes.filter(r=>usesRef(r.items,t,id))}}
+const presetOf=r=>byId(S.presets,r.presetId)||S.presets[0]||{targetPct:30};
+function sales(r,d){d=d||today();const cost=recipeCost(r,d);const vat=vatOf(presetOf(r).vatId);const gross=+r.priceGross||0;const net=gross/(1+vat/100);const t=fin(r.targetPct)?r.targetPct:+presetOf(r).targetPct;let sug=cost/(t/100)*(1+vat/100);const ro=+S.settings.roundTo||0;if(ro>0&&fin(sug))sug=Math.ceil(sug/ro-1e-9)*ro;return{cost,vat,gross,net,pct:net>0?cost/net*100:NaN,margin:net-cost,marginPct:net>0?(net-cost)/net*100:NaN,target:t,sug}}
+function pctClass(p,t){if(!fin(p))return'muted';if(p<=t)return'good';if(p<=t*1.15)return'warnc';return'badc'}
+function historyDates(items){const ds=new Set();for(const pid of productsUsed(items)){const p=byId(S.products,pid);if(p)for(const o of p.offers)for(const h of o.history)ds.add(h.date)}return[...ds].sort()}
+function priceEvents(){const ev=[];for(const p of S.products)for(const o of p.offers){const h=o.history.map((x,i)=>({...x,i})).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.i-b.i);h.forEach((x,k)=>{const prev=h[k-1];const c=entryUnitCost(p,o,x),pc=prev?entryUnitCost(p,o,prev):null;ev.push({p,o,h:x,date:x.date,cost:c,pct:fin(pc)&&pc>0&&fin(c)?(c-pc)/pc*100:null})})}return ev.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0)}
+function switchTips(){const d=today(),out=[];for(const p of S.products){const m=p.offers.find(o=>o.role==='main');if(!m)continue;const mc=offerUnitCost(p,m,d);if(!fin(mc))continue;for(const o of p.offers){if(o===m)continue;const c=offerUnitCost(p,o,d);if(fin(c)&&c<mc*0.95)out.push({p,o,save:(mc-c)/mc*100})}}return out.sort((a,b)=>b.save-a.save)}
+const supName=id=>(byId(S.suppliers,id)||{}).name||'No supplier';
+
+/* ---------- chart ---------- */
+function chart(series,fmt=money){
+  const all=series.flatMap(s=>s.pts).filter(p=>fin(p[1]));
+  if(!all.length)return'<p class="muted small">No price history yet.</p>';
+  const W=340,H=160,L=50,R=10,T=10,B=22,tm=d=>new Date(d+'T00:00:00').getTime();
+  let x0=Math.min(...all.map(p=>tm(p[0]))),x1=Math.max(Date.now(),...all.map(p=>tm(p[0])));if(x1-x0<86400000)x0=x1-86400000*7;
+  let y0=Math.min(...all.map(p=>p[1])),y1=Math.max(...all.map(p=>p[1]));const pad=(y1-y0)*0.15||Math.abs(y1)*0.1||1;y0=Math.max(0,y0-pad);y1+=pad;
+  const X=t=>L+(t-x0)/(x1-x0)*(W-L-R),Y=v=>T+(1-(v-y0)/(y1-y0))*(H-T-B);
+  let g='';for(let i=0;i<=3;i++){const v=y0+(y1-y0)*i/3,y=Y(v);g+=`<line class="g" x1="${L}" x2="${W-R}" y1="${y}" y2="${y}"/><text x="${L-4}" y="${y+3}" text-anchor="end">${esc(fmt(v))}</text>`}
+  const dl=t=>{const d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)+'/'+String(d.getFullYear()).slice(2)};
+  g+=`<text x="${L}" y="${H-6}">${dl(x0)}</text><text x="${W-R}" y="${H-6}" text-anchor="end">Today</text>`;
+  let paths='';series.forEach((s,i)=>{const pts=s.pts.filter(p=>fin(p[1])).sort((a,b)=>tm(a[0])-tm(b[0]));if(!pts.length)return;const c=s.color||COLORS[i%COLORS.length];let d=`M${X(tm(pts[0][0]))} ${Y(pts[0][1])}`;for(let k=1;k<pts.length;k++)d+=` H${X(tm(pts[k][0]))} V${Y(pts[k][1])}`;d+=` H${X(x1)}`;paths+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.2"/>`;for(const p of pts)paths+=`<circle cx="${X(tm(p[0]))}" cy="${Y(p[1])}" r="3" fill="${c}"/>`});
+  const leg=series.length>1?`<div class="legend">${series.map((s,i)=>`<span><i style="background:${s.color||COLORS[i%COLORS.length]}"></i>${esc(s.name)}</span>`).join('')}</div>`:'';
+  return`<svg class="chart" viewBox="0 0 ${W} ${H}">${g}${paths}</svg>${leg}`;
+}
+
+/* ---------- navigation ---------- */
+const UI={tab:'home',stack:[],q:'',filter:'all',cat:'',evRange:30};
+let calcFn=null,lineFn=null;
+const TABS=[['home','⌂','Home'],['recipes','🍸','Recipes'],['preps','⚗','Preps'],['products','📦','Products'],['more','☰','More']];
+const DRAFT={recipe:()=>S.recipes,prep:()=>S.preps,product:()=>S.products};
+function mkRoute(v,id){const r={v,id};if(DRAFT[v]){const o=byId(DRAFT[v](),id);if(o){r.draft=clone(o);r.orig=JSON.stringify(r.draft)}}return r}
+function newRoute(v,obj,extra){return Object.assign({v,id:obj.id,draft:obj,orig:JSON.stringify(obj),isNew:true},extra||{})}
+const isDirty=r=>!!(r&&r.draft&&JSON.stringify(r.draft)!==r.orig);
+function saveRoute(r){const d=r.draft;if(!String(d.name||'').trim()){alert('Please enter a name first.');return false}d.name=d.name.trim();const list=DRAFT[r.v]();const i=list.findIndex(x=>x.id===d.id);if(i>=0)list[i]=clone(d);else list.push(clone(d));
+  if(r.isNew&&r.pickFor){const below=UI.stack[UI.stack.indexOf(r)-1];if(below&&below.draft&&below.draft.items){below.draft.items.push({t:'p',id:d.id,qty:NaN,unit:DIMS[d.dim].base})}}
+  r.isNew=false;r.orig=JSON.stringify(d);persist();return true}
+let _after=null;
+function guardLeave(routes,after){const dirty=routes.filter(isDirty);if(!dirty.length){after();return}_after=after;const names=dirty.map(r=>'"'+esc(r.draft.name||'New '+r.v)+'"').join(', ');openSheet(`<h3>Unsaved changes</h3><p class="small">${names} has changes that are not saved.</p><div class="btns"><button class="btn primary" onclick="App.leaveSave()">Save</button><button class="btn danger" onclick="App.leaveDiscard()">Discard</button><button class="btn" onclick="App.closeSheet()">Keep editing</button></div>`)}
+function go(tab){guardLeave(UI.stack,()=>{UI.tab=tab;UI.stack=[];UI.q='';closeSheet();render();window.scrollTo(0,0)})}
+function push(route){if(DRAFT[route.v]&&!route.draft)route=mkRoute(route.v,route.id);UI.stack.push(route);render();window.scrollTo(0,0);if(route.isNew)setTimeout(()=>{const i=$('#main input');i&&i.focus()},150)}
+function updateSaveBtn(){const b=$('#savebtn');if(!b)return;const d=isDirty(topR());b.className='btn sm'+(d?' primary':'');b.textContent=d?'Save':'Saved ✓'}
+let sheetOpen=false;
+function arm(){history.pushState({b:1},'')}
+window.addEventListener('popstate',()=>{
+  if(sheetOpen)closeSheet();
+  else if(UI.stack.length)App.back();
+  else if(UI.tab!=='home')go('home');
+  else{history.back();return}
+  arm();
+});
+function replaceTop(route){if(DRAFT[route.v]&&!route.draft)route=mkRoute(route.v,route.id);UI.stack[UI.stack.length-1]=route;render()}
+function openSheet(html){$('#sheet').innerHTML=`<div class="sheet-bg" onclick="if(event.target===this)App.closeSheet()"><div class="sheet">${html}</div></div>`;sheetOpen=true}
+function closeSheet(){sheetOpen=false;$('#sheet').innerHTML=''}
+function toast(m){const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>t.remove(),1800)}
+
+function render(){
+  $('#tabs').innerHTML=TABS.map(([k,i,l])=>`<button class="${UI.tab===k?'on':''}" onclick="App.go('${k}')"><span>${i}</span>${l}</button>`).join('');
+  const top=UI.stack[UI.stack.length-1];
+  $('#back').hidden=!top;$('#hdr').innerHTML='';calcFn=null;lineFn=null;
+  let r;
+  if(top)r=VIEWS[top.v](top);else r=VIEWS[UI.tab]();
+  if(top&&top.draft)r.hdr=`<button id="savebtn" onclick="App.saveDraft()"></button>`;
+  $('#title').textContent=r.title;$('#main').innerHTML=r.html;if(r.hdr)$('#hdr').innerHTML=r.hdr;updateSaveBtn();
+}
+function live(){if(calcFn){const el=$('#calc');if(el)el.innerHTML=calcFn()}if(lineFn)lineFn();updateSaveBtn()}
+
+/* ---------- common UI bits ---------- */
+const opt=(v,l,sel)=>`<option value="${esc(v)}"${String(v)===String(sel)?' selected':''}>${esc(l)}</option>`;
+const vatOpts=sel=>S.vatRates.map(v=>opt(v.id,`${v.name} (${v.rate}%)`,sel)).join('');
+const badge=s=>`<span class="badge ${s}">${s}</span>`;
+function itemName(it){const r=refOf(it);return r?r.name:'(deleted)'}
+function linesHTML(items,kind){
+  if(!items.length)return'<div class="empty small">No ingredients yet.</div>';
+  return`<div class="line tiny muted" style="border:0;padding-top:0"><span>Ingredient</span><span>Qty</span><span>Unit</span><span class="right">Cost</span><span></span></div>`+items.map((it,i)=>{const dim=refDim(it);const units=refUnits(it);return`<div class="line"><div class="n" onclick="App.openRef(${i})">${esc(itemName(it))}<small>${it.t==='s'?'Prep':esc((catOf(refOf(it)||{})||{}).name||'Product')}</small></div><input inputmode="decimal" value="${vIn(it.qty)}" oninput="App.lineQty(${i},this.value)"><select onchange="App.lineUnit(${i},this.value)">${units.map(u=>opt(u,u,it.unit)).join('')}</select><span class="right num small" id="lc${i}">${money(itemCost(it,today()))}</span><button class="x" onclick="App.lineDel(${i})" aria-label="Remove">×</button></div>`}).join('');
+}
+function linesLive(items){lineFn=()=>items.forEach((it,i)=>{const e=$('#lc'+i);if(e)e.textContent=money(itemCost(it,today()))})}
+
+/* ---------- views ---------- */
+const VIEWS={};
+VIEWS.home=()=>{
+  if(!S.products.length&&!S.recipes.length)return{title:'BarCost',html:`<div class="card"><h2>Welcome</h2><p>Cost your food and drinks from your phone. Everything is saved on this device and works offline.</p><p class="small muted">Start by adding your suppliers and products, then build preps (syrups, infusions) and menu recipes.</p><div class="btns"><button class="btn primary" onclick="App.newProduct()">Add first product</button></div></div><div class="card"><h2>Tip</h2><p class="small">To install: open the Chrome menu (⋮) and tap <b>Add to Home screen</b> / <b>Install app</b>.</p><p class="small muted">VAT rates, categories and sale presets are in More → Settings.</p></div>`};
+  const d=today();let h='';
+  const cur=S.menus.find(m=>m.status==='current');
+  if(cur){const rs=cur.recipeIds.map(id=>byId(S.recipes,id)).filter(Boolean);const groups={};for(const r of rs){const p=presetOf(r);(groups[p.name]=groups[p.name]||[]).push(sales(r,d))}
+    const over=rs.map(r=>({r,s:sales(r,d)})).filter(x=>fin(x.s.pct)&&x.s.pct>x.s.target).sort((a,b)=>(b.s.pct-b.s.target)-(a.s.pct-a.s.target));
+    h+=`<div class="card"><h2>Current menu <span class="badge current">${esc(cur.name)}</span></h2><div class="stats">${Object.entries(groups).map(([k,v])=>{const ok=v.filter(s=>fin(s.pct));const avg=ok.length?sum(ok.map(s=>s.pct))/ok.length:NaN;const t=v[0].target;return`<div class="stat"><div class="k">${esc(k)} cost avg</div><div class="v ${pctClass(avg,t)}">${pct(avg)}</div><div class="tiny muted">target ${t}% · ${v.length} items</div></div>`}).join('')||'<p class="muted small">No items yet.</p>'}</div>${over.length?`<hr><div class="small b">Above target</div><div class="list">${over.slice(0,6).map(x=>`<div class="li" onclick="App.push({v:'recipe',id:'${x.r.id}'})"><div class="grow"><div class="t">${esc(x.r.name)}</div><div class="s">sells ${money(x.s.gross)} · suggested ${money(x.s.sug)}</div></div><b class="${pctClass(x.s.pct,x.s.target)} num">${pct(x.s.pct)}</b></div>`).join('')}</div>`:'<p class="small good" style="margin:10px 0 0">All items are within target. ✓</p>'}<div class="btns" style="margin-top:10px"><button class="btn sm" onclick="App.push({v:'menu',id:'${cur.id}'})">Open menu</button></div></div>`}
+  else h+=`<div class="card"><h2>Menu</h2><p class="small muted">No current menu yet. Create one to see average cost % and items above target.</p><button class="btn sm" onclick="App.newMenu()">Create menu</button></div>`;
+  const ev=priceEvents().filter(e=>fin(e.pct)&&e.pct!==0&&(Date.now()-new Date(e.date+'T00:00').getTime())<86400000*45).slice(0,6);
+  if(ev.length)h+=`<div class="card"><h2>Recent price changes <button class="btn sm" onclick="App.push({v:'changes'})">All</button></h2><div class="list">${ev.map(evRow).join('')}</div></div>`;
+  const tips=switchTips().slice(0,4);
+  if(tips.length)h+=`<div class="card"><h2>Cheaper supplier available</h2><div class="list">${tips.map(t=>`<div class="li" onclick="App.push({v:'product',id:'${t.p.id}'})"><div class="grow"><div class="t">${esc(t.p.name)}</div><div class="s">${esc(supName(t.o.supplierId))} is ${t.save.toFixed(0)}% cheaper than main</div></div><span>›</span></div>`).join('')}</div></div>`;
+  const cnt=st=>S.recipes.filter(r=>r.status===st).length;
+  h+=`<div class="card"><h2>Overview</h2><div class="stats"><div class="stat" onclick="App.filterGo('draft')"><div class="k">Drafts</div><div class="v">${cnt('draft')}</div></div><div class="stat" onclick="App.filterGo('testing')"><div class="k">Testing</div><div class="v">${cnt('testing')}</div></div><div class="stat" onclick="App.filterGo('confirmed')"><div class="k">Confirmed</div><div class="v">${cnt('confirmed')}</div></div><div class="stat" onclick="App.go('products')"><div class="k">Products</div><div class="v">${S.products.length}</div></div></div></div>`;
+  const lb=S.settings.lastBackup;const days=lb?Math.floor((Date.now()-new Date(lb).getTime())/86400000):null;
+  if(days===null||days>=7)h+=`<div class="card" style="border-color:var(--warn)"><h2>Backup</h2><p class="small">${lb?`Last backup ${days} days ago.`:'No backup yet.'} Your data lives only on this phone.</p><button class="btn sm" onclick="App.exportJSON()">Back up now</button></div>`;
+  return{title:'BarCost',html:h};
+};
+function evRow(e){const unit=DIMS[e.p.dim].per;return`<div class="li" onclick="App.push({v:'product',id:'${e.p.id}'})"><div class="grow"><div class="t">${esc(e.p.name)}</div><div class="s">${dmy(e.date)} · ${esc(supName(e.o.supplierId))} · ${money(e.cost*DIMS[e.p.dim].perF)}/${unit} net</div></div>${fin(e.pct)?`<b class="num ${e.pct>0?(e.pct>=S.settings.alertPct?'badc':'warnc'):'good'}">${e.pct>0?'▲':'▼'} ${Math.abs(e.pct).toFixed(1)}%</b>`:'<span class="tiny muted">first price</span>'}</div>`}
+
+VIEWS.recipes=()=>{
+  const f=UI.filter,q=UI.q.toLowerCase();
+  const list=S.recipes.filter(r=>(f==='all'?r.status!=='archived':r.status===f)&&(!q||r.name.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+  const d=today();
+  const html=`<div class="chips">${['all',...STATUSES].map(s=>`<button class="chip ${f===s?'on':''}" onclick="App.setFilter('${s}')">${s==='all'?'Active':s[0].toUpperCase()+s.slice(1)}</button>`).join('')}</div><input class="search" placeholder="Search recipes" value="${esc(UI.q)}" oninput="App.search(this.value)"><div class="card" style="padding-top:4px;padding-bottom:4px"><div class="list">${list.map(r=>{const s=sales(r,d);return`<div class="li" onclick="App.push({v:'recipe',id:'${r.id}'})"><div class="grow"><div class="t">${esc(r.name)}</div><div class="s">${esc(presetOf(r).name)} · ${badge(r.status)} · cost ${money(s.cost)}${s.gross?` · sells ${money(s.gross)}`:''}</div></div><b class="num ${pctClass(s.pct,s.target)}">${pct(s.pct)}</b></div>`}).join('')||'<div class="empty">No recipes here.</div>'}</div></div><button class="btn primary block" onclick="App.newRecipe()">+ New recipe</button>`;
+  return{title:'Recipes',html};
+};
+VIEWS.preps=()=>{
+  const q=UI.q.toLowerCase(),d=today();
+  const list=S.preps.filter(s=>!q||s.name.toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+  const html=`<p class="small muted" style="margin:0 0 10px">Things you make in-house (syrups, infusions, sauces, juices). Use them as ingredients in recipes or other preps.</p><input class="search" placeholder="Search preps" value="${esc(UI.q)}" oninput="App.search(this.value)"><div class="card" style="padding-top:4px;padding-bottom:4px"><div class="list">${list.map(s=>{const dim=(UNITS[s.yieldUnit]||{}).d||'m';const c=prepCost(s,d);return`<div class="li" onclick="App.push({v:'prep',id:'${s.id}'})"><div class="grow"><div class="t">${esc(s.name)}</div><div class="s">yields ${vIn(s.yieldQty)} ${s.yieldUnit} · ${s.items.length} ingredients</div></div><b class="num">${money(c*DIMS[dim].perF)}<span class="tiny muted">/${DIMS[dim].per}</span></b></div>`}).join('')||'<div class="empty">No preps yet.</div>'}</div></div><button class="btn primary block" onclick="App.newPrep()">+ New prep</button>`;
+  return{title:'Preps',html};
+};
+VIEWS.products=()=>{
+  const q=UI.q.toLowerCase(),d=today();
+  const list=S.products.filter(p=>(!UI.cat||p.categoryId===UI.cat)&&(!q||p.name.toLowerCase().includes(q))).sort((a,b)=>a.name.localeCompare(b.name));
+  const html=`<div class="row" style="margin-bottom:10px"><input class="grow" placeholder="Search products" value="${esc(UI.q)}" oninput="App.search(this.value)"><select style="width:42%" onchange="App.setCat(this.value)">${opt('','All categories',UI.cat)}${S.categories.map(c=>opt(c.id,c.name,UI.cat)).join('')}</select></div><div class="card" style="padding-top:4px;padding-bottom:4px"><div class="list">${list.map(p=>{const x=productOffer(p,d);const dm=DIMS[p.dim];const last=priceEvents().find(e=>e.p===p&&x&&e.o===x.o);return`<div class="li" onclick="App.push({v:'product',id:'${p.id}'})"><div class="grow"><div class="t">${esc(p.name)}</div><div class="s">${esc((catOf(p)||{}).name||'')} · ${x?esc(supName(x.o.supplierId)):'no price yet'}</div></div><div class="right"><b class="num">${x?money(x.c*dm.perF):'—'}</b><span class="tiny muted">/${dm.per}</span>${last&&fin(last.pct)&&last.pct!==0?`<div class="tiny ${last.pct>0?'badc':'good'}">${last.pct>0?'▲':'▼'}${Math.abs(last.pct).toFixed(0)}%</div>`:''}</div></div>`}).join('')||'<div class="empty">No products yet.</div>'}</div></div><p class="tiny muted">Prices shown are net of VAT, per usable unit (after yield).</p><div class="btns"><button class="btn primary grow" onclick="App.newProduct()">+ New product</button><button class="btn" onclick="App.push({v:'import'})">Import Excel/CSV</button></div>`;
+  return{title:'Products',html};
+};
+VIEWS.more=()=>{
+  const it=(v,i,t,s)=>`<div class="li" onclick="App.push({v:'${v}'})"><span style="font-size:20px;width:26px">${i}</span><div class="grow"><div class="t">${t}</div><div class="s">${s}</div></div><span>›</span></div>`;
+  return{title:'More',html:`<div class="card" style="padding-top:4px;padding-bottom:4px"><div class="list">${it('menus','📋','Menus','Current, upcoming and past menus')}${it('suppliers','🚚','Suppliers',S.suppliers.length+' suppliers')}${it('changes','📈','Price changes','History and alerts across all products')}${it('settings','⚙','Settings','VAT rates, categories, sale presets')}${it('backup','💾','Backup & export','Save or restore your data, export CSV')}</div></div><p class="tiny muted" style="text-align:center">BarCost · data stored on this device only</p>`};
+};
+
+/* Recipe */
+VIEWS.recipe=(rt)=>{
+  const r=rt.draft||byId(S.recipes,rt.id);if(!r)return{title:'Not found',html:''};
+  const d=today();
+  calcFn=()=>{const s=sales(r,d);const batch=batchCost(r.items,d);return`<div class="stats"><div class="stat hl"><div class="k">Cost / portion</div><div class="v">${money(s.cost)}</div></div><div class="stat"><div class="k">Cost %</div><div class="v ${pctClass(s.pct,s.target)}">${pct(s.pct)}</div><div class="tiny muted">target ${s.target}%</div></div><div class="stat"><div class="k">Margin / portion</div><div class="v">${s.gross?money(s.margin):'—'}</div><div class="tiny muted">${pct(s.marginPct)} of net</div></div><div class="stat"><div class="k">Suggested price</div><div class="v">${money(s.sug)}</div><div class="tiny muted">incl. ${s.vat}% VAT</div></div></div><div style="margin-top:8px"><div class="kv small"><span>Batch cost (${r.portions||1} portions)</span><span>${money(batch)}</span></div><div class="kv small"><span>Selling price incl. VAT</span><span>${money(s.gross)}</span></div><div class="kv small"><span>VAT (${s.vat}%)</span><span>${money(s.gross-s.net)}</span></div><div class="kv small"><span>Selling price net</span><span>${money(s.net)}</span></div></div>${fin(s.sug)&&Math.abs(s.sug-s.gross)>0.001?`<button class="btn sm" style="margin-top:8px" onclick="App.useSug()">Use suggested price ${money(s.sug)}</button>`:''}${r.items.some(i=>!fin(itemCost(i,d)))?'<p class="tiny badc" style="margin:8px 0 0">Some ingredients have no price or a missing quantity.</p>':''}`};
+  linesLive(r.items);
+  const pts=historyDates(r.items).map(dt=>[dt,recipeCost(r,dt)]);
+  const menus=S.menus.filter(m=>m.recipeIds.includes(r.id));
+  const html=`<div class="card"><label class="f"><span>Name</span><input value="${esc(r.name)}" placeholder="e.g. Strawberry daiquiri" onchange="App.rset('name',this.value)"></label><div class="grid2"><label class="f"><span>Sale preset</span><select onchange="App.rset('presetId',this.value)">${S.presets.map(p=>opt(p.id,p.name,r.presetId)).join('')}</select></label><label class="f"><span>Status</span><select onchange="App.rset('status',this.value)">${STATUSES.map(s=>opt(s,s[0].toUpperCase()+s.slice(1),r.status)).join('')}</select></label><label class="f"><span>Portions this makes</span><input inputmode="decimal" value="${vIn(r.portions)}" oninput="App.rnum('portions',this.value)"></label><label class="f"><span>Target cost %</span><input inputmode="decimal" placeholder="${presetOf(r).targetPct} (preset)" value="${vIn(r.targetPct)}" oninput="App.rnum('targetPct',this.value)"></label></div><label class="f" style="margin:0"><span>Selling price incl. VAT (€)</span><input inputmode="decimal" value="${vIn(r.priceGross)}" oninput="App.rnum('priceGross',this.value)"></label></div>
+  <div class="card"><h2>Ingredients <button class="btn sm" onclick="App.picker()">+ Add</button></h2>${linesHTML(r.items)}</div>
+  <div class="card"><h2>Costing</h2><div id="calc">${calcFn()}</div></div>
+  <div class="card"><h2>Notes</h2><textarea placeholder="Method, glassware, garnish, plating…" onchange="App.rset('notes',this.value)">${esc(r.notes||'')}</textarea></div>
+  <div class="card"><h2>Cost history</h2>${chart([{name:'Cost/portion',pts}])}</div>
+  <div class="card"><h2>Versions <button class="btn sm" onclick="App.saveVersion()">Save version</button></h2>${(r.versions||[]).length?`<div class="list">${r.versions.slice().reverse().map(v=>`<div class="li" onclick="App.showVersion('${v.id}')"><div class="grow"><div class="t">${esc(v.label)}</div><div class="s">${dmy(v.date)} · ${v.items.length} ingredients · cost then ${money(v.cost)} · price ${money(v.priceGross)}</div></div><span>›</span></div>`).join('')}</div>`:'<p class="small muted" style="margin:0">Save a version before changing a confirmed spec, so you keep the old one.</p>'}</div>
+  ${menus.length?`<div class="card"><h2>On menus</h2>${menus.map(m=>`<span class="chip" onclick="App.push({v:'menu',id:'${m.id}'})">${esc(m.name)} ${badge(m.status)}</span> `).join('')}</div>`:''}
+  <div class="btns"><button class="btn primary" onclick="App.saveDraft()">Save recipe</button><button class="btn" onclick="App.dupRecipe()">Duplicate</button><button class="btn" onclick="App.addToMenu()">Add to menu</button><button class="btn danger" onclick="App.delRecipe()">Delete</button></div>`;
+  return{title:r.name||'New recipe',html};
+};
+/* Prep */
+VIEWS.prep=(rt)=>{
+  const s=rt.draft||byId(S.preps,rt.id);if(!s)return{title:'Not found',html:''};
+  const d=today();
+  calcFn=()=>{const dim=(UNITS[s.yieldUnit]||{}).d||'m',dm=DIMS[dim];const tot=batchCost(s.items,d),c=prepCost(s,d);return`<div class="stats"><div class="stat"><div class="k">Batch cost</div><div class="v">${money(tot)}</div></div><div class="stat hl"><div class="k">Cost per ${dm.per}</div><div class="v">${money(c*dm.perF)}</div></div><div class="stat"><div class="k">Cost per ${dm.base==='un'?'unit':dim==='m'?'10 g':'10 ml'}</div><div class="v">${money(c*(dim==='c'?1:10))}</div></div><div class="stat"><div class="k">Yield</div><div class="v">${vIn(s.yieldQty)} ${s.yieldUnit}</div></div></div>${s.items.some(i=>!fin(itemCost(i,d)))?'<p class="tiny badc" style="margin:8px 0 0">Some ingredients have no price or a missing quantity.</p>':''}`};
+  linesLive(s.items);
+  const u=usedIn('s',s.id);
+  const pts=historyDates(s.items).map(dt=>[dt,prepCost(s,dt)*DIMS[(UNITS[s.yieldUnit]||{}).d||'m'].perF]);
+  const html=`<div class="card"><label class="f"><span>Name</span><input value="${esc(s.name)}" placeholder="e.g. Simple syrup" onchange="App.sset('name',this.value)"></label><div class="grid2"><label class="f" style="margin:0"><span>Final yield (after straining, reduction…)</span><input inputmode="decimal" value="${vIn(s.yieldQty)}" oninput="App.snum('yieldQty',this.value)"></label><label class="f" style="margin:0"><span>Unit</span><select onchange="App.sset('yieldUnit',this.value)">${Object.keys(UNITS).map(k=>opt(k,k,s.yieldUnit)).join('')}</select></label></div></div>
+  <div class="card"><h2>Ingredients <button class="btn sm" onclick="App.picker()">+ Add</button></h2>${linesHTML(s.items)}</div>
+  <div class="card"><h2>Costing</h2><div id="calc">${calcFn()}</div></div>
+  <div class="card"><h2>Notes</h2><textarea placeholder="Method, shelf life, storage…" onchange="App.sset('notes',this.value)">${esc(s.notes||'')}</textarea></div>
+  <div class="card"><h2>Cost history (per ${DIMS[(UNITS[s.yieldUnit]||{}).d||'m'].per})</h2>${chart([{name:'Cost',pts}])}</div>
+  <div class="card"><h2>Used in</h2>${usedList(u)}</div>
+  <div class="btns"><button class="btn primary" onclick="App.saveDraft()">Save prep</button><button class="btn" onclick="App.dupPrep()">Duplicate</button><button class="btn danger" onclick="App.delPrep()">Delete</button></div>`;
+  return{title:s.name||'New prep',html};
+};
+function usedList(u){const a=[...u.preps.map(s=>`<div class="li" onclick="App.push({v:'prep',id:'${s.id}'})"><div class="grow"><div class="t">${esc(s.name)}</div><div class="s">Prep</div></div><span>›</span></div>`),...u.recipes.map(r=>`<div class="li" onclick="App.push({v:'recipe',id:'${r.id}'})"><div class="grow"><div class="t">${esc(r.name)}</div><div class="s">${badge(r.status)}</div></div><span>›</span></div>`)];return a.length?`<div class="list">${a.join('')}</div>`:'<p class="small muted" style="margin:0">Not used anywhere yet.</p>'}
+
+/* Product */
+VIEWS.product=(rt)=>{
+  const p=rt.draft||byId(S.products,rt.id);if(!p)return{title:'Not found',html:''};
+  const d=today(),dm=DIMS[p.dim],cat=catOf(p);
+  const chosen=productOffer(p,d);
+  const costs=p.offers.map(o=>offerUnitCost(p,o,d));const minC=Math.min(...costs.filter(fin));
+  const lock=p.offers.some(o=>o.history.length)||usedIn('p',p.id).recipes.length>0||usedIn('p',p.id).preps.length>0;
+  const unitList=lock?dm.units:Object.keys(UNITS);
+  const offers=p.offers.slice().sort((a,b)=>ROLES[a.role]-ROLES[b.role]).map(o=>{const i=p.offers.indexOf(o);const h=priceAt(o,d);const c=costs[i];const hist=o.history.map((x,k)=>({...x,k})).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:b.k-a.k);
+    return`<div class="offer"><div class="row between"><div class="b">${esc(supName(o.supplierId))} ${o.role==='main'?'<span class="badge main">main</span>':`<span class="badge">${o.role}</span>`} ${fin(c)&&c===minC&&p.offers.length>1?'<span class="badge confirmed">cheapest</span>':''} ${chosen&&chosen.o===o&&p.offers.length>1?'<span class="badge upcoming">used for costing</span>':''}</div><button class="x" onclick="App.delOffer(${i})">×</button></div>
+    <div class="grid2" style="margin-top:8px"><label class="f"><span>Supplier</span><select onchange="App.oset(${i},'supplierId',this.value)">${opt('','—',o.supplierId)}${S.suppliers.map(s=>opt(s.id,s.name,o.supplierId)).join('')}${opt('__new','+ New supplier…','')}</select></label><label class="f"><span>Role</span><select onchange="App.oset(${i},'role',this.value)">${Object.keys(ROLES).map(k=>opt(k,k,o.role)).join('')}</select></label><label class="f"><span>Pack / bottle size</span><input inputmode="decimal" value="${vIn(o.packSize)}" onchange="App.onum(${i},'packSize',this.value)"></label><label class="f"><span>Unit</span><select onchange="App.oset(${i},'packUnit',this.value)">${unitList.map(u=>opt(u,u==='un'?'un (units)':u,o.packUnit)).join('')}</select></label></div>
+    ${h?`<div class="row between"><div class="small"><b>${money(h.gross)}</b> incl. VAT · <b>${money(h.gross/(1+productVat(p)/100))}</b> net<br><span class="muted">${money(c*dm.perF)}/${dm.per}${(()=>{const e=unitEq(p);if(!e||!fin(c))return'';const D=DIMS[e.d];return p.dim==='c'?` · ${money(c/e.base*D.perF)}/${D.per}`:` · ${money(c*((p.yieldPct||100)/100)*e.base)}/un`})()} · since ${dmy(h.date)}</span></div><button class="btn sm primary" onclick="App.priceForm(${i})">Update price</button></div>`:`<label class="f" style="margin:0"><span>Price incl. VAT (€)</span><input inputmode="decimal" placeholder="e.g. 18.45" onchange="App.firstPrice(${i},this.value)"></label>`}
+    ${hist.length?`<details class="hist"><summary class="muted small">Price history (${hist.length})</summary>${hist.map(x=>`<div class="h"><span class="muted" style="width:78px">${dmy(x.date)}</span><span class="grow num">${money(x.gross)} <span class="muted tiny">/${vIn(x.size??o.packSize)} ${x.unit??o.packUnit}${x.note?' · '+esc(x.note):''}</span></span><button class="x" onclick="App.delHist(${i},${x.k})">×</button></div>`).join('')}</details>`:''}</div>`}).join('');
+  const series=p.offers.map(o=>({name:supName(o.supplierId),pts:o.history.map(h=>[h.date,entryUnitCost(p,o,h)*dm.perF])}));
+  const allC=p.offers.flatMap(o=>o.history.map(h=>entryUnitCost(p,o,h)*dm.perF)).filter(fin);
+  const u=usedIn('p',p.id);
+  const html=`<div class="card"><label class="f"><span>Name</span><input value="${esc(p.name)}" placeholder="e.g. Stoli Vodka" onchange="App.pset('name',this.value)"></label><div class="grid3" style="grid-template-columns:1.2fr 1.2fr .8fr"><label class="f"><span>Category</span><select onchange="App.pset('categoryId',this.value)">${S.categories.map(c=>opt(c.id,c.name,p.categoryId)).join('')}</select></label><label class="f"><span>Purchase VAT</span><select onchange="App.pset('vatId',this.value)">${opt('',`Category (${cat?vatOf(cat.vatId):0}%)`,p.vatId||'')}${vatOpts(p.vatId)}</select></label><label class="f"><span>Yield %</span><input inputmode="decimal" value="${vIn(p.yieldPct)}" placeholder="100" onchange="App.pnum('yieldPct',this.value)"></label></div>
+  <div class="grid2" style="grid-template-columns:1fr 1fr"><label class="f" style="margin-bottom:4px"><span>Size of 1 unit (bottle, can, piece)</span><input inputmode="decimal" value="${vIn(p.unitSize)}" placeholder="${(()=>{const e=unitEq(Object.assign({},p,{unitSize:null}));return e?vIn(e.base/((UNITS[p.offers[0]&&p.offers[0].packUnit]||{f:1}).f))+' (pack)':p.dim==='c'?'e.g. 33':'optional'})()}" onchange="App.punit(this.value)"></label><label class="f" style="margin-bottom:4px"><span>Unit</span><select onchange="App.pset('unitSizeUnit',this.value)">${['ml','cl','L','g','kg'].map(u=>opt(u,u,p.unitSizeUnit||(p.dim==='m'?'g':'cl'))).join('')}</select></label></div>
+  <p class="tiny muted" style="margin:0 0 10px">${p.dim==='c'?'Bought per unit: enter the size of one unit (beer 33 cl, egg 60 g) so recipes can use ml, cl or g too.':'Lets recipes use "un" (e.g. 1 bottle). If empty, the main pack size is used.'}</p>
+  <h2 style="margin-top:6px">Suppliers & prices <button class="btn sm" onclick="App.addOffer()">+ Supplier</button></h2>${offers}<p class="tiny muted" style="margin:0">Prices are entered incl. VAT; costs use the net price. Yield = usable part after peeling/juicing (limes ≈ 45%). Costing uses the <b>${S.settings.costingMode==='cheapest'?'cheapest':'main'}</b> supplier.</p></div>
+  <div class="card"><h2>Price history (net per ${dm.per}, usable)</h2>${chart(series)}${allC.length>1?`<div class="stats" style="margin-top:10px;grid-template-columns:repeat(3,1fr)"><div class="stat"><div class="k">Lowest</div><div class="v small">${money(Math.min(...allC))}</div></div><div class="stat"><div class="k">Highest</div><div class="v small">${money(Math.max(...allC))}</div></div><div class="stat"><div class="k">Average</div><div class="v small">${money(sum(allC)/allC.length)}</div></div></div>`:''}</div>
+  <div class="card"><h2>Notes</h2><textarea onchange="App.pset('notes',this.value)">${esc(p.notes||'')}</textarea></div>
+  <div class="card"><h2>Used in</h2>${usedList(u)}</div>
+  <div class="btns"><button class="btn primary" onclick="App.saveDraft()">Save product</button><button class="btn danger" onclick="App.delProduct()">Delete product</button></div>`;
+  return{title:p.name||'New product',html};
+};
+/* Suppliers */
+VIEWS.suppliers=()=>({title:'Suppliers',html:`<div class="card" style="padding-top:4px;padding-bottom:4px"><div class="list">${S.suppliers.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(s=>{const n=S.products.filter(p=>p.offers.some(o=>o.supplierId===s.id)).length;return`<div class="li" onclick="App.push({v:'supplier',id:'${s.id}'})"><div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${n} products${s.days?' · delivers '+esc(s.days):''}</div></div><span>›</span></div>`}).join('')||'<div class="empty">No suppliers yet.</div>'}</div></div><button class="btn primary block" onclick="App.newSupplier()">+ New supplier</button>`});
+VIEWS.supplier=({id})=>{
+  const s=byId(S.suppliers,id);if(!s)return{title:'Not found',html:''};const d=today();
+  const rows=S.products.flatMap(p=>p.offers.filter(o=>o.supplierId===s.id).map(o=>({p,o,c:offerUnitCost(p,o,d),best:Math.min(...p.offers.map(x=>offerUnitCost(p,x,d)).filter(fin))})));
+  const f=(k,l,t='text')=>`<label class="f"><span>${l}</span><input type="${t}" value="${esc(s[k]||'')}" onchange="App.supset('${k}',this.value)"></label>`;
+  return{title:s.name,html:`<div class="card">${f('name','Name')}<div class="grid2">${f('contact','Contact person')}${f('phone','Phone','tel')}${f('email','Email','email')}${f('days','Delivery days')}</div>${f('minOrder','Minimum order')}<label class="f" style="margin:0"><span>Notes</span><textarea onchange="App.supset('notes',this.value)">${esc(s.notes||'')}</textarea></label>${s.phone?`<div class="btns" style="margin-top:10px"><a class="btn sm" href="tel:${esc(s.phone)}">Call</a></div>`:''}</div>
+  <div class="card"><h2>Products (${rows.length}) · cheapest on ${rows.filter(r=>fin(r.c)&&r.c<=r.best).length}</h2><div class="list">${rows.map(r=>{const dm=DIMS[r.p.dim];return`<div class="li" onclick="App.push({v:'product',id:'${r.p.id}'})"><div class="grow"><div class="t">${esc(r.p.name)}</div><div class="s">${r.o.role}${fin(r.c)&&r.c<=r.best&&r.p.offers.length>1?' · cheapest':''}</div></div><b class="num">${money(r.c*dm.perF)}<span class="tiny muted">/${dm.per}</span></b></div>`}).join('')||'<div class="empty small">Link this supplier from a product page.</div>'}</div></div>
+  <div class="btns"><button class="btn danger" onclick="App.delSupplier()">Delete supplier</button></div>`};
+};
+/* Menus */
+VIEWS.menus=()=>({title:'Menus',html:MSTAT.map(st=>{const ms=S.menus.filter(m=>m.status===st);return ms.length?`<div class="card" style="padding-bottom:4px"><h2>${st}</h2><div class="list">${ms.map(m=>{const a=menuAvg(m);return`<div class="li" onclick="App.push({v:'menu',id:'${m.id}'})"><div class="grow"><div class="t">${esc(m.name)}</div><div class="s">${m.recipeIds.length} items · avg cost ${pct(a)}</div></div><span>›</span></div>`}).join('')}</div></div>`:''}).join('')+(S.menus.length?'':'<div class="empty">No menus yet.</div>')+`<button class="btn primary block" onclick="App.newMenu()">+ New menu</button>`});
+function menuAvg(m,d){const ss=m.recipeIds.map(id=>byId(S.recipes,id)).filter(Boolean).map(r=>sales(r,d)).filter(s=>fin(s.pct));return ss.length?sum(ss.map(s=>s.pct))/ss.length:NaN}
+VIEWS.menu=({id})=>{
+  const m=byId(S.menus,id);if(!m)return{title:'Not found',html:''};const d=today();
+  const rs=m.recipeIds.map(id=>byId(S.recipes,id)).filter(Boolean);
+  const groups={};rs.forEach(r=>{const k=presetOf(r).name;(groups[k]=groups[k]||[]).push(r)});
+  const cur=S.menus.find(x=>x.status==='current'&&x.id!==m.id);
+  const html=`<div class="card"><label class="f"><span>Name</span><input value="${esc(m.name)}" onchange="App.mset('name',this.value)"></label><div class="row between"><span>${badge(m.status)}</span><div class="btns">${m.status!=='current'?`<button class="btn sm primary" onclick="App.launchMenu()">Make current</button>`:''}${m.status!=='past'?`<button class="btn sm" onclick="App.mset('status','past')">Move to past</button>`:`<button class="btn sm" onclick="App.mset('status','upcoming')">Set as upcoming</button>`}</div></div></div>
+  <div class="card"><h2>Summary</h2><div class="stats">${Object.entries(groups).map(([k,v])=>{const ss=v.map(r=>sales(r,d)).filter(s=>fin(s.pct));const avg=ss.length?sum(ss.map(s=>s.pct))/ss.length:NaN;const t=v[0]?sales(v[0],d).target:30;return`<div class="stat"><div class="k">${esc(k)}</div><div class="v ${pctClass(avg,t)}">${pct(avg)}</div><div class="tiny muted">avg cost · target ${t}%</div></div>`}).join('')||'<p class="muted small">Add recipes to see the summary.</p>'}</div>${cur&&m.status==='upcoming'?`<p class="small" style="margin:10px 0 0">Compared with current menu <b>${esc(cur.name)}</b>: avg cost ${pct(menuAvg(cur,d))} → <b>${pct(menuAvg(m,d))}</b></p>`:''}</div>
+  ${Object.entries(groups).map(([k,v])=>`<div class="card" style="padding-bottom:4px"><h2>${esc(k)}</h2><div class="list">${v.map(r=>{const s=sales(r,d);return`<div class="li"><div class="grow" onclick="App.push({v:'recipe',id:'${r.id}'})"><div class="t">${esc(r.name)} ${r.status!=='confirmed'?badge(r.status):''}</div><div class="s">cost ${money(s.cost)} · sells ${money(s.gross)} · margin ${money(s.margin)}</div></div><b class="num ${pctClass(s.pct,s.target)}">${pct(s.pct)}</b><button class="x" onclick="App.menuRemove('${r.id}')">×</button></div>`}).join('')}</div></div>`).join('')}
+  <div class="btns"><button class="btn primary" onclick="App.menuPicker()">+ Add recipes</button><button class="btn" onclick="App.dupMenu()">Duplicate menu</button><button class="btn" onclick="App.exportMenuCSV()">Export CSV</button><button class="btn danger" onclick="App.delMenu()">Delete</button></div>`;
+  return{title:m.name||'Menu',html};
+};
+/* Price changes */
+VIEWS.changes=()=>{
+  const r=UI.evRange;const ev=priceEvents().filter(e=>!r||(Date.now()-new Date(e.date+'T00:00').getTime())<86400000*r);
+  const ups=ev.filter(e=>fin(e.pct)&&e.pct>=S.settings.alertPct);
+  return{title:'Price changes',html:`<div class="chips">${[[30,'30 days'],[90,'90 days'],[365,'1 year'],[0,'All']].map(([k,l])=>`<button class="chip ${r===k?'on':''}" onclick="App.setRange(${k})">${l}</button>`).join('')}</div>${ups.length?`<div class="card" style="border-color:var(--bad)"><h2>Alerts · up ${S.settings.alertPct}% or more</h2><div class="list">${ups.map(e=>{const u=usedIn('p',e.p.id);return evRow(e).replace('</div></div>',` · affects ${u.recipes.length} recipes</div></div>`)}).join('')}</div></div>`:''}<div class="card" style="padding-bottom:4px"><h2>All changes</h2><div class="list">${ev.map(evRow).join('')||'<div class="empty small">No price entries in this period.</div>'}</div></div><p class="tiny muted">% change compares net cost per usable unit, so a different pack size is compared fairly.</p>`};
+};
+/* Settings */
+VIEWS.settings=()=>{
+  const st=S.settings;
+  const usedVat=id=>S.categories.some(c=>c.vatId===id)||S.presets.some(p=>p.vatId===id)||S.products.some(p=>p.vatId===id);
+  return{title:'Settings',html:`<div class="card"><h2>Costing</h2><label class="f"><span>Which supplier price to use for recipe costs</span><select onchange="App.setSetting('costingMode',this.value)">${opt('main','Main supplier (fallback: secondary, backup)',st.costingMode)}${opt('cheapest','Cheapest supplier right now',st.costingMode)}</select></label><div class="grid2"><label class="f" style="margin:0"><span>Price alert at increase of (%)</span><input inputmode="decimal" value="${vIn(st.alertPct)}" onchange="App.setSetting('alertPct',num(this.value)||0)"></label><label class="f" style="margin:0"><span>Round suggested prices up to (€)</span><select onchange="App.setSetting('roundTo',+this.value)">${[0,0.05,0.1,0.25,0.5,1].map(v=>opt(v,v?EUR.format(v):'No rounding',st.roundTo)).join('')}</select></label></div></div>
+  <div class="card"><h2>VAT rates <button class="btn sm" onclick="App.addVat()">+ Add</button></h2>${S.vatRates.map((v,i)=>`<div class="row" style="margin-bottom:8px"><input class="grow" value="${esc(v.name)}" onchange="App.vatSet(${i},'name',this.value)"><input style="width:80px" inputmode="decimal" value="${vIn(v.rate)}" onchange="App.vatSet(${i},'rate',num(this.value))"><span>%</span><button class="x" onclick="App.vatDel(${i})" aria-label="Remove">×</button></div>`).join('')}<p class="tiny muted" style="margin:0">Mainland Portugal: 6 / 13 / 23%. Madeira and the Azores use different rates. Confirm with your accountant which rate applies to each item.</p></div>
+  <div class="card"><h2>Product categories (purchase VAT) <button class="btn sm" onclick="App.addCat()">+ Add</button></h2>${S.categories.map((c,i)=>`<div class="row" style="margin-bottom:8px"><input class="grow" value="${esc(c.name)}" onchange="App.catSet(${i},'name',this.value)"><select style="width:44%" onchange="App.catSet(${i},'vatId',this.value)">${vatOpts(c.vatId)}</select><button class="x" onclick="App.catDel(${i})" aria-label="Remove">×</button></div>`).join('')}<p class="tiny muted" style="margin:0">Product prices are entered with VAT; this rate is removed to get the net cost.</p></div>
+  <div class="card"><h2>Sale presets <button class="btn sm" onclick="App.addPreset()">+ Add</button></h2><div class="row tiny muted" style="margin-bottom:4px"><span class="grow">Name</span><span style="width:38%">Sale VAT</span><span style="width:64px">Target %</span><span style="width:18px"></span></div>${S.presets.map((p,i)=>`<div class="row" style="margin-bottom:8px"><input class="grow" value="${esc(p.name)}" onchange="App.preSet(${i},'name',this.value)"><select style="width:38%" onchange="App.preSet(${i},'vatId',this.value)">${vatOpts(p.vatId)}</select><input style="width:64px" inputmode="decimal" value="${vIn(p.targetPct)}" onchange="App.preSet(${i},'targetPct',num(this.value))"><button class="x" onclick="App.preDel(${i})" aria-label="Remove">×</button></div>`).join('')}<p class="tiny muted" style="margin:0">Each recipe uses a preset for its sale VAT and target cost %. Targets can be overridden per recipe.</p></div>`};
+};
+VIEWS.backup=()=>{const lb=S.settings.lastBackup;return{title:'Backup & export',html:`<div class="card"><h2>Backup</h2><p class="small">Your data is stored only on this phone. Save a backup file regularly (to Google Drive, email, WhatsApp…). ${lb?`<br><span class="muted">Last backup: ${dmy(lb.slice(0,10))}</span>`:''}</p><div class="btns"><button class="btn primary" onclick="App.exportJSON()">Save backup</button><label class="btn">Restore from file<input type="file" accept=".json,application/json" hidden onchange="App.importJSON(this)"></label></div></div>
+<div class="card"><h2>Import</h2><p class="small">Add or update products and prices from an Excel or CSV file.</p><button class="btn" onclick="App.push({v:'import'})">Import products (Excel/CSV)</button></div><div class="card"><h2>Export</h2><div class="btns"><button class="btn" onclick="App.exportRecipesCSV()">Recipes costing (CSV)</button><button class="btn" onclick="App.exportProductsCSV()">Products & prices (CSV)</button></div><p class="tiny muted" style="margin:8px 0 0">CSV files open in Excel or Google Sheets.</p></div>
+<div class="card"><h2>Danger zone</h2><button class="btn danger" onclick="App.wipe()">Erase all data</button></div>`}};
+
+/* ---------- import (Excel / CSV) ---------- */
+const IMP_FIELDS=[['name','Product name',1],['category','Category'],['supplier','Supplier'],['role','Supplier role'],['size','Pack size'],['unit','Unit'],['price','Price'],['vat','VAT %'],['date','Price date'],['yield','Yield %'],['usize','Size of 1 unit (e.g. 33cl)']];
+const IMP_SYN={name:['name','product','produto','nome','artigo','item','description','descricao','designacao'],category:['category','categoria','family','familia','tipo','type'],supplier:['supplier','fornecedor','vendor','marca fornecedor'],role:['role','papel','prioridade','priority'],size:['packsize','size','pack','quantity','qty','quantidade','embalagem','volume','peso','capacity','capacidade','tamanho','formato'],unit:['unit','unidade','un','uom','medida','unidademedida'],price:['priceinclvat','price','preco','precocomiva','cost','custo','valor','pvp','precoiva'],vat:['vat','iva','tax','taxa','taxaiva','vatpercent'],date:['date','data','pricedate'],yield:['yield','rendimento','aproveitamento','yieldpercent'],usize:['unitsize','sizeof1unit','sizeofoneunit','sizeperunit','contents','conteudo','capacidadeunidade','tamanhounidade']};
+const normH=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'');
+const UNIT_ALIAS={g:'g',gr:'g',grs:'g',gram:'g',grams:'g',grama:'g',gramas:'g',kg:'kg',kgs:'kg',kilo:'kg',kilos:'kg',quilo:'kg',quilos:'kg',ml:'ml',cl:'cl',l:'L',lt:'L',lts:'L',litre:'L',litres:'L',liter:'L',liters:'L',litro:'L',litros:'L',un:'un',und:'un',unid:'un',unidade:'un',unidades:'un',unit:'un',units:'un',u:'un',pc:'un',pcs:'un',pcs_:'un',piece:'un',pieces:'un',ea:'un',each:'un',cx:'un',garrafa:'un',bottle:'un'};
+function parseN(v){if(typeof v==='number')return v;let s=String(v??'').trim().replace(/[€\s%]/g,'');if(!s)return NaN;if(s.includes(',')&&s.includes('.')){s=s.lastIndexOf(',')>s.lastIndexOf('.')?s.replace(/\./g,'').replace(',','.'):s.replace(/,/g,'')}else s=s.replace(',','.');const n=parseFloat(s);return n}
+function parseDate(v){const s=String(v??'').trim();if(!s)return null;if(/^\d{4,5}(\.\d+)?$/.test(s)&&+s>20000&&+s<80000){const d=new Date(Date.UTC(1899,11,30)+Math.floor(+s)*86400000);return d.toISOString().slice(0,10)}let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return`${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return`${y}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}`}return null}
+function parseCSV(text){text=text.replace(/^\ufeff/,'');const first=text.split(/\r?\n/)[0]||'';const cnt=c=>(first.match(new RegExp('\\'+c,'g'))||[]).length;const delim=[';',',','\t'].sort((a,b)=>cnt(b)-cnt(a))[0];const rows=[];let row=[],f='',q=false;for(let i=0;i<text.length;i++){const c=text[i];if(q){if(c==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===delim){row.push(f);f=''}else if(c==='\n'||c==='\r'){if(c==='\r'&&text[i+1]==='\n')i++;row.push(f);rows.push(row);row=[];f=''}else f+=c}if(f!==''||row.length){row.push(f);rows.push(row)}return rows}
+async function readZip(buf){const dv=new DataView(buf);let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('zip');const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const files={};const td=new TextDecoder();for(let i=0;i<n;i++){const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),el=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lho=dv.getUint32(p+42,true);files[td.decode(new Uint8Array(buf,p+46,nl))]={method,csize,lho};p+=46+nl+el+cl}
+  return{async get(name){const f=files[name];if(!f)return null;const s=f.lho+30+dv.getUint16(f.lho+26,true)+dv.getUint16(f.lho+28,true);const data=new Uint8Array(buf,s,f.csize);if(f.method===0)return td.decode(data);const out=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();return td.decode(out)}}}
+async function readXlsx(buf){const z=await readZip(buf);const xp=s=>new DOMParser().parseFromString(s,'application/xml');const tags=(el,n)=>[...el.getElementsByTagNameNS('*',n)];
+  const ss=[];const sst=await z.get('xl/sharedStrings.xml');if(sst)for(const si of tags(xp(sst),'si'))ss.push(tags(si,'t').map(t=>t.textContent).join(''));
+  let path='xl/worksheets/sheet1.xml';try{const wb=xp(await z.get('xl/workbook.xml'));const sh=tags(wb,'sheet')[0];const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id');const rels=xp(await z.get('xl/_rels/workbook.xml.rels'));for(const r of tags(rels,'Relationship'))if(r.getAttribute('Id')===rid){const t=r.getAttribute('Target');path=t.startsWith('/')?t.slice(1):'xl/'+t.replace(/^\.\//,'')}}catch(e){}
+  const doc=xp(await z.get(path));const col=ref=>{let n=0;for(const ch of ref.replace(/\d+/g,''))n=n*26+ch.charCodeAt(0)-64;return n-1};
+  return tags(doc,'row').map(r=>{const row=[];for(const c of tags(r,'c')){const t=c.getAttribute('t');let v;if(t==='inlineStr')v=tags(c,'t').map(x=>x.textContent).join('');else{const ve=tags(c,'v')[0];v=ve?ve.textContent:'';if(t==='s')v=ss[+v]??''}row[col(c.getAttribute('r')||'A1')]=v}return Array.from(row,x=>x??'')})}
+function guessMap(headers){const map={};const used=new Set();for(const[f]of IMP_FIELDS){const syn=IMP_SYN[f];let best=-1;headers.forEach((h,i)=>{if(used.has(i)||best>=0)return;const n=normH(h);if(syn.includes(n))best=i});if(best<0)headers.forEach((h,i)=>{if(used.has(i)||best>=0)return;const n=normH(h);if(n&&syn.some(x=>x.length>2&&n.includes(x)))best=i});map[f]=best;if(best>=0)used.add(best)}return map}
+function runImport(st,rows,map,excl){
+  const log=[];const ci=s=>String(s||'').trim().toLowerCase();const cell=(r,f)=>map[f]>=0?String(r[map[f]]??'').trim():'';
+  const vatRate=id=>{const v=st.vatRates.find(x=>x.id===id);return v?+v.rate:0};
+  rows.forEach((r,ix)=>{const rowNo=ix+2;if(!r.some(x=>String(x).trim()))return;
+    const name=cell(r,'name');if(!name){log.push({row:rowNo,name:'',st:'error',msg:'No product name'});return}
+    let sizeS=cell(r,'size'),unitS=cell(r,'unit');
+    if(sizeS&&!unitS){const m=sizeS.match(/^([\d.,]+)\s*([a-zA-Zçã.]+)$/);if(m){sizeS=m[1];unitS=m[2]}}
+    if(!sizeS&&unitS){const m=unitS.match(/^([\d.,]+)\s*([a-zA-Z.]+)$/);if(m){sizeS=m[1];unitS=m[2]}}
+    const unit=unitS?UNIT_ALIAS[normH(unitS)]:null;const size=sizeS?parseN(sizeS):NaN;
+    if(unitS&&!unit){log.push({row:rowNo,name,st:'error',msg:`Unknown unit "${unitS}"`});return}
+    if(sizeS&&!(size>0)){log.push({row:rowNo,name,st:'error',msg:`Bad pack size "${sizeS}"`});return}
+    const priceS=cell(r,'price');const price=priceS?parseN(priceS):NaN;if(priceS&&!(price>=0)){log.push({row:rowNo,name,st:'error',msg:`Bad price "${priceS}"`});return}
+    const vatS=cell(r,'vat');let vatP=vatS?parseN(vatS):NaN;if(fin(vatP)&&vatP>0&&vatP<1)vatP=Math.round(vatP*100);
+    let vatId=null;if(fin(vatP)){let v=st.vatRates.find(x=>+x.rate===vatP);if(!v){v={id:uid(),name:vatP+'%',rate:vatP};st.vatRates.push(v)}vatId=v.id}
+    const catS=cell(r,'category');let cat=null;if(catS){cat=st.categories.find(c=>ci(c.name)===ci(catS));if(!cat){const std=st.vatRates.slice().sort((a,b)=>b.rate-a.rate)[0];cat={id:uid(),name:catS,vatId:vatId||std.id};st.categories.push(cat)}}
+    let p=st.products.find(x=>ci(x.name)===ci(name));let status='';
+    if(!p){if(!unit||!(size>0)){log.push({row:rowNo,name,st:'error',msg:'New product needs pack size and unit'});return}
+      const def=cat||st.categories.find(c=>c.name==='Other')||st.categories[0];p={id:uid(),name,categoryId:def.id,vatId:null,dim:UNITS[unit].d,yieldPct:100,offers:[],notes:''};st.products.push(p);status='new'}
+    else{if(unit&&UNITS[unit].d!==p.dim){log.push({row:rowNo,name,st:'error',msg:`Unit ${unit} doesn't match existing product (${DIMS[p.dim].label.toLowerCase()})`});return}if(cat)p.categoryId=cat.id}
+    const catVat=(st.categories.find(c=>c.id===p.categoryId)||{}).vatId;
+    if(vatId)p.vatId=vatId===catVat?null:vatId;
+    const y=parseN(cell(r,'yield'));if(fin(y)&&y>0)p.yieldPct=Math.min(y<=1?y*100:y,100);
+    const us=cell(r,'usize').match(/^([\d.,]+)\s*([a-zA-Z]+)$/);if(us){const uu=UNIT_ALIAS[normH(us[2])];const n=parseN(us[1]);if(uu&&UNITS[uu].d!=='c'&&n>0){p.unitSize=n;p.unitSizeUnit=uu}}
+    const supS=cell(r,'supplier');let sup=null;if(supS){sup=st.suppliers.find(s=>ci(s.name)===ci(supS));if(!sup){sup={id:uid(),name:supS};st.suppliers.push(sup)}}
+    const sid=sup?sup.id:'';
+    let o=p.offers.find(x=>x.supplierId===sid)||(p.offers.length===1&&!p.offers[0].supplierId&&!p.offers[0].history.length?p.offers[0]:null);
+    const roleS=normH(cell(r,'role'));const role=/^(main|principal|primary|main supplier|1)/.test(roleS)?'main':/^(sec|2)/.test(roleS)?'secondary':/^(back|reserva|emerg|3)/.test(roleS)?'backup':null;
+    if(!o){if(!unit||!(size>0)){log.push({row:rowNo,name,st:'error',msg:'New supplier price needs pack size and unit'});if(status==='new')st.products=st.products.filter(x=>x!==p);return}o={id:uid(),supplierId:sid,role:role||(p.offers.some(x=>x.role==='main')?'secondary':'main'),packSize:size,packUnit:unit,history:[]};p.offers.push(o);if(!status)status='supplier'}
+    else{o.supplierId=sid;if(role)o.role=role}
+    if(o.role==='main')p.offers.forEach(x=>{if(x!==o&&x.role==='main')x.role='secondary'});
+    if(size>0)o.packSize=size;if(unit)o.packUnit=unit;
+    let msg='';
+    if(fin(price)){const vat=vatRate(p.vatId||catVat);const gross=excl?+(price*(1+vat/100)).toFixed(4):price;const date=parseDate(cell(r,'date'))||today();
+      const last=o.history.slice().sort((a,b)=>a.date<b.date?-1:1).pop();
+      if(last&&Math.abs(last.gross-gross)<0.0001&&(last.size??o.packSize)===o.packSize&&(last.unit??o.packUnit)===o.packUnit){if(!status)status='same'}
+      else{const prev=last?last.gross:null;o.history.push({date,gross,size:o.packSize,unit:o.packUnit,note:'Imported'});msg=`${money(gross)} incl. VAT${prev!=null?` (was ${money(prev)})`:''}`;if(!status)status='price'}}
+    else if(!status)status='same';
+    log.push({row:rowNo,name,st:status,msg:msg||(status==='same'?'No change':'')});
+  });return log}
+VIEWS.import=()=>{
+  const I=UI.imp;
+  if(!I)return{title:'Import products',html:`<div class="card"><h2>Import from Excel or CSV</h2><p class="small">Load many products and prices at once: your own list or a supplier's price list. Use one row per product (and per supplier). Existing products are matched by name and new prices are added to their history.</p><label class="btn primary block">Choose file (.xlsx or .csv)<input type="file" accept=".xlsx,.csv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden onchange="App.impFile(this)"></label><p class="tiny muted">Old .xls files aren't supported: in Excel use "Save as" → .xlsx or CSV.</p></div><div class="card"><h2>Template</h2><p class="small">Columns: Name, Category, Supplier, Role, Pack size, Unit, Price incl VAT, VAT %, Date, Yield %, Unit size. Only Name, Pack size, Unit and Price are needed. Column names in Portuguese also work.</p><button class="btn" onclick="App.impTemplate()">Download template</button></div>`};
+  const cols=I.headers.map((h,i)=>[i,h||`Column ${i+1}`]);
+  const sim=JSON.parse(JSON.stringify(S));const log=runImport(sim,I.rows,I.map,I.excl);
+  const c=k=>log.filter(x=>x.st===k).length;
+  const lab={new:'New product',supplier:'New supplier price',price:'Price updated',same:'No change',error:'Skipped'};
+  const cls={new:'confirmed',supplier:'upcoming',price:'testing',same:'',error:'error'};
+  return{title:'Import products',html:`<div class="card"><h2>${esc(I.file)} · ${I.rows.length} rows</h2><p class="small muted" style="margin-top:0">Check which column is which:</p><div class="grid2">${IMP_FIELDS.map(([f,l,req])=>`<label class="f"><span>${l}${req?' *':''}</span><select onchange="App.impMap('${f}',+this.value)">${opt(-1,'— not in file —',I.map[f])}${cols.map(([i,h])=>opt(i,h,I.map[f])).join('')}</select></label>`).join('')}</div><label class="row small" style="gap:8px"><input type="checkbox" style="width:auto" ${I.excl?'checked':''} onchange="App.impExcl(this.checked)"> Prices in the file are <b>without</b> VAT (add VAT)</label></div>
+  <div class="card"><h2>Preview</h2><div class="stats" style="grid-template-columns:repeat(2,1fr)"><div class="stat"><div class="k">New products</div><div class="v">${c('new')}</div></div><div class="stat"><div class="k">Prices updated / added</div><div class="v">${c('price')+c('supplier')}</div></div><div class="stat"><div class="k">No change</div><div class="v">${c('same')}</div></div><div class="stat"><div class="k">Skipped (problems)</div><div class="v ${c('error')?'badc':''}">${c('error')}</div></div></div>
+  <div class="list" style="margin-top:8px">${log.slice(0,200).map(x=>`<div class="li" style="cursor:default"><div class="grow"><div class="t">${esc(x.name||'(no name)')}</div><div class="s">Row ${x.row}${x.msg?' · '+esc(x.msg):''}</div></div><span class="badge ${cls[x.st]}">${lab[x.st]}</span></div>`).join('')}</div>${log.length>200?`<p class="tiny muted">…and ${log.length-200} more</p>`:''}</div>
+  <div class="btns"><button class="btn primary" ${I.map.name<0||!(c('new')+c('price')+c('supplier'))?'disabled':''} onclick="App.impApply()">Import ${c('new')+c('price')+c('supplier')} rows</button><button class="btn" onclick="App.impReset()">Choose another file</button></div><p class="tiny muted">Tip: save a backup first (More → Backup).</p>`};
+};
+
+/* ---------- actions ---------- */
+const topR=()=>UI.stack[UI.stack.length-1];
+const cur=()=>{const t=topR();if(!t)return null;if(t.draft)return t.draft;return{recipe:S.recipes,prep:S.preps,product:S.products,supplier:S.suppliers,menu:S.menus}[t.v]?byId({recipe:S.recipes,prep:S.preps,product:S.products,supplier:S.suppliers,menu:S.menus}[t.v],t.id):null};
+const commit=(rerender=true)=>{save();if(rerender)render()};
+function download(name,text,type){const blob=new Blob([text],{type});const file=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})&&/Android|iPhone|iPad/i.test(navigator.userAgent)){navigator.share({files:[file],title:name}).catch(()=>{})}else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}}
+const csvCell=v=>{const s=String(v??'');return/[",;\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+const csv=rows=>'﻿'+rows.map(r=>r.map(csvCell).join(',')).join('\n');
+const n2=v=>fin(v)?v.toFixed(2):'';
+
+const App={
+  go,push,closeSheet,
+  back(){const t=topR();if(!t)return;guardLeave([t],()=>{UI.stack.pop();render()})},
+  saveDraft(){if(saveRoute(topR())){render();toast('Saved')}},
+  leaveSave(){const dirty=UI.stack.filter(isDirty);for(const r of dirty.reverse())if(!saveRoute(r)){closeSheet();return}closeSheet();const f=_after;_after=null;f&&f()},
+  leaveDiscard(){closeSheet();const f=_after;_after=null;f&&f()},
+  popDel(){UI.stack.pop();render()},
+  search(v){UI.q=v;const pos=v.length;render();const i=$('#main input');if(i){i.focus();i.setSelectionRange(pos,pos)}},
+  setFilter(f){UI.filter=f;render()},setCat(c){UI.cat=c;render()},setRange(r){UI.evRange=r;render()},
+  filterGo(f){UI.filter=f;go('recipes')},
+  /* recipe */
+  newRecipe(){const r={id:uid(),name:'',presetId:(S.presets[0]||{}).id,status:'draft',portions:1,targetPct:null,priceGross:0,items:[],notes:'',versions:[],created:today()};push(newRoute('recipe',r))},
+  rset(k,v){const r=cur();r[k]=v;commit()},
+  rnum(k,v){const r=cur();const n=num(v);r[k]=k==='targetPct'?(fin(n)?n:null):(fin(n)?n:(k==='portions'?1:0));save();live()},
+  useSug(){const r=cur();r.priceGross=+sales(r).sug.toFixed(2);commit()},
+  saveVersion(){const r=cur();const n=(r.versions||[]).length+1;const label=prompt('Version name',`v${n} – ${dmy(today())}`);if(label===null)return;r.versions=r.versions||[];r.versions.push({id:uid(),label:label||`v${n}`,date:today(),items:clone(r.items),portions:r.portions,priceGross:r.priceGross,notes:r.notes,cost:recipeCost(r,today())});saveRoute(topR());render();toast('Version saved')},
+  showVersion(vid){const r=cur();const v=r.versions.find(x=>x.id===vid);const now=recipeCost(r,today());const then=recipeCost({...r,items:v.items,portions:v.portions},today());
+    openSheet(`<h3>${esc(v.label)}</h3><p class="small muted">Saved ${dmy(v.date)} · ${v.portions} portion(s) · price ${money(v.priceGross)}</p>${v.items.map(i=>`<div class="kv small"><span>${esc(itemName(i))}</span><span>${vIn(i.qty)} ${i.unit}</span></div>`).join('')}<hr><div class="kv small"><span>Cost when saved</span><span>${money(v.cost)}</span></div><div class="kv small"><span>This spec at today's prices</span><span>${money(then)}</span></div><div class="kv small"><span>Current spec today</span><span>${money(now)}</span></div>${v.notes?`<p class="small">${esc(v.notes)}</p>`:''}<div class="btns" style="margin-top:12px"><button class="btn primary" onclick="App.restoreVersion('${v.id}')">Restore this version</button><button class="btn danger" onclick="App.delVersion('${v.id}')">Delete</button><button class="btn" onclick="App.closeSheet()">Close</button></div>`)},
+  restoreVersion(vid){const r=cur();const v=r.versions.find(x=>x.id===vid);if(!confirm('Replace the current ingredients and price with this version? Save the current one as a version first if you want to keep it.'))return;r.items=clone(v.items);r.portions=v.portions;r.priceGross=v.priceGross;closeSheet();commit();toast('Version restored')},
+  delVersion(vid){const r=cur();if(!confirm('Delete this version?'))return;r.versions=r.versions.filter(x=>x.id!==vid);closeSheet();commit()},
+  dupRecipe(){const t=topR();if((t.isNew||isDirty(t))&&!saveRoute(t))return;const r=cur();const c=clone(r);c.id=uid();c.name=r.name+' (copy)';c.status='draft';c.versions=[];S.recipes.push(c);save();replaceTop({v:'recipe',id:c.id});toast('Duplicated as draft')},
+  delRecipe(){const r=cur();if(!confirm(`Delete "${r.name}"? Consider setting it to Archived instead.`))return;S.recipes=S.recipes.filter(x=>x.id!==r.id);S.menus.forEach(m=>m.recipeIds=m.recipeIds.filter(id=>id!==r.id));save();App.popDel()},
+  addToMenu(){const t=topR();if((t.isNew||isDirty(t))&&!saveRoute(t))return;render();const r=cur();if(!S.menus.length){toast('Create a menu first (More → Menus)');return}openSheet(`<h3>Add "${esc(r.name)}" to…</h3><div class="list" style="margin:0">${S.menus.filter(m=>m.status!=='past').map(m=>`<div class="li" onclick="App.addRecipeToMenu('${m.id}','${r.id}')"><div class="grow"><div class="t">${esc(m.name)}</div></div>${badge(m.status)}${m.recipeIds.includes(r.id)?' ✓':''}</div>`).join('')||'<p class="muted">No current or upcoming menus.</p>'}</div>`)},
+  addRecipeToMenu(mid,rid){const m=byId(S.menus,mid);if(!m.recipeIds.includes(rid))m.recipeIds.push(rid);closeSheet();commit();toast('Added to '+m.name)},
+  /* lines (recipe or prep) */
+  lineQty(i,v){const o=cur();o.items[i].qty=num(v);save();live()},
+  lineUnit(i,v){const o=cur();o.items[i].unit=v;commit()},
+  lineDel(i){const o=cur();o.items.splice(i,1);commit()},
+  openRef(i){const it=cur().items[i];if(refOf(it))push({v:it.t==='p'?'product':'prep',id:it.id})},
+  picker(q=''){const t=topR();const self=t.v==='prep'?t.id:null;const ql=q.toLowerCase();
+    const prods=S.products.filter(p=>!ql||p.name.toLowerCase().includes(ql)).sort((a,b)=>a.name.localeCompare(b.name));
+    const preps=S.preps.filter(s=>s.id!==self&&!(self&&prepDependsOn(s,self))&&(!ql||s.name.toLowerCase().includes(ql))).sort((a,b)=>a.name.localeCompare(b.name));
+    const d=today();
+    const html=`<h3>Add ingredient</h3><input id="pq" placeholder="Search products and preps" value="${esc(q)}" oninput="App.picker(this.value)"><div class="list" style="margin:8px 0 0">${preps.length?`<div class="tiny muted b" style="padding:8px 0 2px">PREPS</div>`:''}${preps.map(s=>{const dm=DIMS[(UNITS[s.yieldUnit]||{}).d||'m'];return`<div class="li" style="padding-left:0;padding-right:0" onclick="App.addLine('s','${s.id}')"><div class="grow"><div class="t">${esc(s.name)}</div></div><span class="small num">${money(prepCost(s,d)*dm.perF)}/${dm.per}</span></div>`}).join('')}${prods.length?`<div class="tiny muted b" style="padding:8px 0 2px">PRODUCTS</div>`:''}${prods.map(p=>{const dm=DIMS[p.dim];return`<div class="li" style="padding-left:0;padding-right:0" onclick="App.addLine('p','${p.id}')"><div class="grow"><div class="t">${esc(p.name)}</div><div class="s">${esc((catOf(p)||{}).name||'')}</div></div><span class="small num">${money(productCost(p,d)*dm.perF)}/${dm.per}</span></div>`}).join('')}</div><div class="btns" style="margin-top:12px"><button class="btn" onclick="App.quickProduct()">+ New product</button><button class="btn" onclick="App.closeSheet()">Cancel</button></div>`;
+    openSheet(html);const i=$('#pq');if(q&&i){i.focus();i.setSelectionRange(q.length,q.length)}},
+  addLine(t,id){const o=cur();const ref=t==='p'?byId(S.products,id):byId(S.preps,id);const dim=t==='p'?ref.dim:(UNITS[ref.yieldUnit]||{}).d||'m';o.items.push({t,id,qty:NaN,unit:DIMS[dim].base});closeSheet();commit();setTimeout(()=>{const ins=document.querySelectorAll('.line input');const last=ins[ins.length-1];if(last)last.focus()},350)},
+  quickProduct(){const p=mkProduct('');closeSheet();push(newRoute('product',p,{pickFor:true}));toast('After saving, it is added to the recipe')},
+  /* prep */
+  newPrep(){const s={id:uid(),name:'',yieldQty:1,yieldUnit:'L',items:[],notes:''};push(newRoute('prep',s))},
+  sset(k,v){const s=cur();s[k]=v;commit()},
+  snum(k,v){const s=cur();s[k]=num(v);save();live()},
+  dupPrep(){const t=topR();if((t.isNew||isDirty(t))&&!saveRoute(t))return;const s=cur();const c=clone(s);c.id=uid();c.name=s.name+' (copy)';S.preps.push(c);save();replaceTop({v:'prep',id:c.id})},
+  delPrep(){const s=cur();const u=usedIn('s',s.id);if(u.recipes.length||u.preps.length){alert(`"${s.name}" is used in ${u.recipes.length} recipe(s) and ${u.preps.length} prep(s). Remove it from those first.`);return}if(!confirm(`Delete "${s.name}"?`))return;S.preps=S.preps.filter(x=>x.id!==s.id);save();App.popDel()},
+  /* product */
+  newProduct(){const p=mkProduct('');if(UI.tab!=='products'&&!UI.stack.length)UI.tab='products';push(newRoute('product',p))},
+  punit(v){const p=cur();const n=num(v);p.unitSize=fin(n)&&n>0?n:null;if(p.unitSize&&!p.unitSizeUnit)p.unitSizeUnit=p.dim==='m'?'g':'cl';commit()},
+  pset(k,v){const p=cur();if(k==='dim'){p.offers.forEach(o=>o.packUnit=DIMS[v].units[DIMS[v].units.length-1])}p[k]=v||(k==='vatId'?null:v);commit()},
+  pnum(k,v){const p=cur();const n=num(v);p[k]=fin(n)&&n>0?Math.min(n,100):100;commit()},
+  addOffer(){const p=cur();const last=p.offers[p.offers.length-1];p.offers.push({id:uid(),supplierId:'',role:p.offers.some(o=>o.role==='main')?'secondary':'main',packSize:last?last.packSize:1,packUnit:last?last.packUnit:DIMS[p.dim].units[DIMS[p.dim].units.length-1],history:[]});commit()},
+  firstPrice(i,v){const p=cur();const o=p.offers[i];const g=num(v);if(!fin(g)||g<0){toast('Enter a valid price');return}if(o.history.length)return;o.history.push({date:today(),gross:g,size:o.packSize,unit:o.packUnit,note:''});commit()},
+  oset(i,k,v){const p=cur();const o=p.offers[i];if(k==='supplierId'&&v==='__new'){const n=prompt('Supplier name');if(!n){render();return}const s={id:uid(),name:n};S.suppliers.push(s);v=s.id}if(k==='packUnit'&&UNITS[v].d!==p.dim){p.dim=UNITS[v].d;p.offers.forEach(x=>{if(UNITS[x.packUnit].d!==p.dim)x.packUnit=v})}if(k==='role'&&v==='main')p.offers.forEach(x=>{if(x!==o&&x.role==='main')x.role='secondary'});o[k]=v;commit()},
+  onum(i,k,v){const o=cur().offers[i];const n=num(v);if(fin(n)&&n>0)o[k]=n;commit()},
+  delOffer(i){const p=cur();if(!confirm('Remove this supplier from the product, including its price history?'))return;p.offers.splice(i,1);commit()},
+  priceForm(i){const p=cur();const o=p.offers[i];const h=priceAt(o,today());const vat=productVat(p);
+    openSheet(`<h3>Update price · ${esc(supName(o.supplierId))}</h3><p class="small muted" style="margin-top:-6px">Enter the price as on the invoice, <b>including VAT</b> (${vat}%). The old price stays in the history.</p><div class="grid2"><label class="f"><span>Date</span><input type="date" id="pf-d" value="${today()}"></label><label class="f"><span>Price incl. VAT (€)</span><input id="pf-p" inputmode="decimal" value="${h?vIn(h.gross):''}" oninput="App.pfPreview(${i})"></label><label class="f"><span>Pack size</span><input id="pf-s" inputmode="decimal" value="${vIn(o.packSize)}" oninput="App.pfPreview(${i})"></label><label class="f"><span>Unit</span><select id="pf-u" onchange="App.pfPreview(${i})">${DIMS[p.dim].units.map(u=>opt(u,u,o.packUnit)).join('')}</select></label></div><label class="f"><span>Note (optional)</span><input id="pf-n" placeholder="e.g. summer season, promo"></label><div id="pf-out" class="small"></div><div class="btns" style="margin-top:12px"><button class="btn primary" onclick="App.pfSave(${i})">Save price</button><button class="btn" onclick="App.closeSheet()">Cancel</button></div>`);App.pfPreview(i);setTimeout(()=>{const e=$('#pf-p');e&&e.focus()},100)},
+  pfPreview(i){const p=cur();const o=p.offers[i];const h={gross:num($('#pf-p').value),size:num($('#pf-s').value),unit:$('#pf-u').value};const c=entryUnitCost(p,o,h);const dm=DIMS[p.dim];const prev=offerUnitCost(p,o,today());let ch='';if(fin(c)&&fin(prev)&&prev>0){const d=(c-prev)/prev*100;ch=` · <b class="${d>0?'badc':'good'}">${d>0?'▲':'▼'} ${Math.abs(d).toFixed(1)}%</b> vs now`}$('#pf-out').innerHTML=fin(h.gross)?`Net ${money(h.gross/(1+productVat(p)/100))} · <b>${money(c*dm.perF)}/${dm.per}</b> usable${ch}`:''},
+  pfSave(i){const p=cur();const o=p.offers[i];const g=num($('#pf-p').value),sz=num($('#pf-s').value),u=$('#pf-u').value,d=$('#pf-d').value||today();if(!fin(g)||g<0){alert('Enter a valid price');return}if(!fin(sz)||sz<=0){alert('Enter a valid pack size');return}o.history.push({date:d,gross:g,size:sz,unit:u,note:$('#pf-n').value.trim()});o.packSize=sz;o.packUnit=u;closeSheet();commit();toast('Price added – tap Save')},
+  delHist(i,k){const o=cur().offers[i];if(!confirm('Delete this price entry?'))return;o.history.splice(k,1);commit()},
+  delProduct(){const p=cur();const u=usedIn('p',p.id);if(u.recipes.length||u.preps.length){alert(`"${p.name}" is used in ${u.recipes.length} recipe(s) and ${u.preps.length} prep(s). Remove it from those first.`);return}if(!confirm(`Delete "${p.name}" and its price history?`))return;S.products=S.products.filter(x=>x.id!==p.id);save();App.popDel()},
+  /* suppliers */
+  newSupplier(){const n=prompt('Supplier name');if(!n)return;const s={id:uid(),name:n};S.suppliers.push(s);save();push({v:'supplier',id:s.id})},
+  supset(k,v){cur()[k]=v;commit()},
+  delSupplier(){const s=cur();const n=S.products.filter(p=>p.offers.some(o=>o.supplierId===s.id)).length;if(n){alert(`${s.name} is linked to ${n} product(s). Remove it from those products first.`);return}if(!confirm(`Delete ${s.name}?`))return;S.suppliers=S.suppliers.filter(x=>x!==s);save();App.back()},
+  /* menus */
+  newMenu(){const n=prompt('Menu name (e.g. Winter 2026)');if(!n)return;const m={id:uid(),name:n,status:S.menus.some(x=>x.status==='current')?'upcoming':'current',recipeIds:[]};S.menus.push(m);save();push({v:'menu',id:m.id})},
+  mset(k,v){cur()[k]=v;commit()},
+  launchMenu(){const m=cur();if(!confirm(`Make "${m.name}" the current menu? The current one moves to past.`))return;S.menus.forEach(x=>{if(x.status==='current')x.status='past'});m.status='current';commit();toast('Menu is now current')},
+  menuRemove(rid){const m=cur();m.recipeIds=m.recipeIds.filter(x=>x!==rid);commit()},
+  menuPicker(){const m=cur();const list=S.recipes.filter(r=>r.status!=='archived').sort((a,b)=>(a.status==='confirmed'?0:1)-(b.status==='confirmed'?0:1)||a.name.localeCompare(b.name));openSheet(`<h3>Add to ${esc(m.name)}</h3><div class="list" style="margin:0">${list.map(r=>`<label class="li" style="padding-left:0;padding-right:0"><input type="checkbox" style="width:auto" value="${r.id}" ${m.recipeIds.includes(r.id)?'checked':''}><div class="grow"><div class="t">${esc(r.name)}</div><div class="s">${esc(presetOf(r).name)} · ${badge(r.status)}</div></div></label>`).join('')||'<p class="muted">No recipes yet.</p>'}</div><div class="btns" style="margin-top:12px"><button class="btn primary" onclick="App.menuPick()">Done</button></div>`)},
+  menuPick(){const m=cur();const boxes=[...document.querySelectorAll('.sheet input[type=checkbox]')];const keep=m.recipeIds.filter(id=>boxes.find(b=>b.value===id&&b.checked));for(const b of boxes)if(b.checked&&!keep.includes(b.value))keep.push(b.value);m.recipeIds=keep;closeSheet();commit()},
+  dupMenu(){const m=cur();const c={id:uid(),name:m.name+' (copy)',status:'upcoming',recipeIds:[...m.recipeIds]};S.menus.push(c);save();replaceTop({v:'menu',id:c.id});toast('Copied as upcoming menu')},
+  delMenu(){const m=cur();if(!confirm(`Delete menu "${m.name}"? Recipes are kept.`))return;S.menus=S.menus.filter(x=>x!==m);save();App.back()},
+  exportMenuCSV(){const m=cur();const rows=[['Recipe','Type','Status','Cost/portion','Price incl VAT','VAT %','Price net','Cost %','Target %','Margin','Suggested price']];m.recipeIds.map(id=>byId(S.recipes,id)).filter(Boolean).forEach(r=>{const s=sales(r);rows.push([r.name,presetOf(r).name,r.status,n2(s.cost),n2(s.gross),s.vat,n2(s.net),n2(s.pct),s.target,n2(s.margin),n2(s.sug)])});download(`menu-${m.name.replace(/[^\w\- ]/g,'')}.csv`,csv(rows),'text/csv')},
+  /* settings */
+  setSetting(k,v){S.settings[k]=v;commit()},
+  addVat(){S.vatRates.push({id:uid(),name:'New rate',rate:0});commit()},
+  vatSet(i,k,v){S.vatRates[i][k]=k==='rate'?(fin(v)?v:0):v;commit()},
+  vatDel(i){const v=S.vatRates[i];if(S.vatRates.length<2){alert('Keep at least one VAT rate.');return}const n=S.categories.filter(c=>c.vatId===v.id).length+S.presets.filter(x=>x.vatId===v.id).length+S.products.filter(x=>x.vatId===v.id).length;
+    if(!n){if(confirm(`Remove VAT rate "${v.name} (${v.rate}%)"?`)){S.vatRates.splice(i,1);commit()}return}
+    moveSheet(`Remove VAT rate "${esc(v.name)} (${v.rate}%)"`,`It is used by ${n} categories, presets or products. Move them to:`,S.vatRates.filter(x=>x!==v).map(x=>[x.id,`${x.name} (${x.rate}%)`]),to=>{S.categories.forEach(c=>{if(c.vatId===v.id)c.vatId=to});S.presets.forEach(c=>{if(c.vatId===v.id)c.vatId=to});S.products.forEach(c=>{if(c.vatId===v.id)c.vatId=to});S.vatRates=S.vatRates.filter(x=>x!==v)})},
+  addCat(){S.categories.push({id:uid(),name:'New category',vatId:S.vatRates[S.vatRates.length-1].id});commit()},
+  catSet(i,k,v){S.categories[i][k]=v;commit()},catDel(i){const c=S.categories[i];if(S.categories.length<2){alert('Keep at least one category.');return}const n=S.products.filter(p=>p.categoryId===c.id).length;
+    if(!n){if(confirm(`Remove category "${c.name}"?`)){S.categories.splice(i,1);commit()}return}
+    moveSheet(`Remove category "${esc(c.name)}"`,`${n} product(s) use it. Move them to:`,S.categories.filter(x=>x!==c).map(x=>[x.id,`${x.name} (VAT ${vatOf(x.vatId)}%)`]),to=>{S.products.forEach(p=>{if(p.categoryId===c.id)p.categoryId=to});S.categories=S.categories.filter(x=>x!==c)})},
+  addPreset(){S.presets.push({id:uid(),name:'New preset',vatId:S.vatRates[S.vatRates.length-1].id,targetPct:25});commit()},
+  preSet(i,k,v){S.presets[i][k]=k==='targetPct'?(fin(v)?v:25):v;commit()},preDel(i){const c=S.presets[i];if(S.presets.length<2){alert('Keep at least one sale preset.');return}const n=S.recipes.filter(r=>r.presetId===c.id).length;
+    if(!n){if(confirm(`Remove preset "${c.name}"?`)){S.presets.splice(i,1);commit()}return}
+    moveSheet(`Remove preset "${esc(c.name)}"`,`${n} recipe(s) use it. Move them to:`,S.presets.filter(x=>x!==c).map(x=>[x.id,x.name]),to=>{S.recipes.forEach(r=>{if(r.presetId===c.id)r.presetId=to});S.presets=S.presets.filter(x=>x!==c)})},
+  moveDo(){const to=$('#mv-to').value;if(_moveFn)_moveFn(to);_moveFn=null;closeSheet();commit();toast('Removed')},
+  /* import */
+  async impFile(inp){const f=inp.files[0];if(!f)return;try{let rows;if(/\.xlsx$/i.test(f.name)||f.type.includes('spreadsheetml'))rows=await readXlsx(await f.arrayBuffer());else{const buf=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(buf);if(t.includes('\ufffd'))t=new TextDecoder('windows-1252').decode(buf);rows=parseCSV(t)}
+    rows=rows.filter(r=>r.some(x=>String(x).trim()));if(rows.length<2){alert('No data rows found. The first row should be the column names.');return}
+    const w=Math.max(...rows.map(r=>r.length));const headers=Array.from({length:w},(_,i)=>String(rows[0][i]??'').trim());const data=rows.slice(1).map(r=>Array.from({length:w},(_,i)=>r[i]??''));
+    UI.imp={file:f.name,headers,rows:data,map:guessMap(headers),excl:false};render()}catch(e){alert('Could not read that file. Use .xlsx or .csv.')}},
+  impMap(f,i){UI.imp.map[f]=i;render()},impExcl(v){UI.imp.excl=v;render()},impReset(){UI.imp=null;render()},
+  impApply(){const I=UI.imp;const log=runImport(S,I.rows,I.map,I.excl);save();UI.imp=null;const n=log.filter(x=>x.st!=='same'&&x.st!=='error').length;const er=log.filter(x=>x.st==='error').length;App.back();go('products');toast(`Imported ${n} rows${er?`, ${er} skipped`:''}`)},
+  impTemplate(){const rows=[['Name','Category','Supplier','Role','Pack size','Unit','Price incl VAT','VAT %','Date','Yield %','Unit size'],['Stoli Vodka','Spirits','Garrafeira','main','70','cl','18,45','23',today(),'100',''],['Strawberries','Fruit & veg','Mercado','main','1','kg','3,18','6','','90',''],['Strawberries','Fruit & veg','Makro','secondary','2,5','kg','10,60','6','','90',''],['Super Bock 33cl','Beer','Makro','main','24','un','19,90','23','','100','33cl'],['Eggs','Dairy & eggs','Mercado','main','12','un','3,20','6','','100','60g']];download('barcost-import-template.csv','\ufeff'+rows.map(r=>r.map(csvCell).join(';')).join('\n'),'text/csv')},
+  /* backup */
+  exportJSON(){S.settings.lastBackup=new Date().toISOString();persist();download(`barcost-backup-${today()}.json`,JSON.stringify(S,null,1),'application/json');render()},
+  importJSON(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(!d||!Array.isArray(d.products)||!Array.isArray(d.vatRates))throw 0;if(!confirm(`Restore backup with ${d.products.length} products and ${(d.recipes||[]).length} recipes? This replaces everything on this phone.`))return;S=d;migrate();persist();toast('Backup restored');go('home')}catch(e){alert('That file is not a valid BarCost backup.')}};rd.readAsText(f)},
+  exportRecipesCSV(){const rows=[['Recipe','Type','Status','Portions','Cost/portion','Price incl VAT','VAT %','Price net','Cost %','Target %','Margin','Suggested price']];S.recipes.forEach(r=>{const s=sales(r);rows.push([r.name,presetOf(r).name,r.status,r.portions,n2(s.cost),n2(s.gross),s.vat,n2(s.net),n2(s.pct),s.target,n2(s.margin),n2(s.sug)])});download(`recipes-${today()}.csv`,csv(rows),'text/csv')},
+  exportProductsCSV(){const rows=[['Product','Category','Supplier','Role','Date','Price incl VAT','Pack size','Unit','VAT %','Net cost per kg/L/unit (usable)','Note']];S.products.forEach(p=>p.offers.forEach(o=>o.history.forEach(h=>rows.push([p.name,(catOf(p)||{}).name,supName(o.supplierId),o.role,h.date,n2(h.gross),h.size??o.packSize,h.unit??o.packUnit,productVat(p),(entryUnitCost(p,o,h)*DIMS[p.dim].perF).toFixed(4),h.note||'']))));download(`products-prices-${today()}.csv`,csv(rows),'text/csv')},
+  wipe(){if(!confirm('Erase ALL data on this phone? Make a backup first.'))return;if(prompt('Type DELETE to confirm')!=='DELETE')return;S=defaults();persist();go('home')},
+};
+let _moveFn=null;
+function moveSheet(title,text,choices,fn){_moveFn=fn;openSheet(`<h3>${title}</h3><p class="small">${text}</p><select id="mv-to">${choices.map(([v,l])=>opt(v,l,'')).join('')}</select><div class="btns" style="margin-top:12px"><button class="btn danger" onclick="App.moveDo()">Move and remove</button><button class="btn" onclick="App.closeSheet()">Cancel</button></div>`)}
+function mkProduct(name){const p={id:uid(),name,categoryId:(S.categories.find(c=>c.name==='Other')||S.categories[0]||{}).id,vatId:null,dim:'m',yieldPct:100,offers:[{id:uid(),supplierId:'',role:'main',packSize:1,packUnit:'kg',history:[]}],notes:''};return p}
+
+/* ---------- boot ---------- */
+load().then(()=>{history.replaceState({b:0},'');arm();render()});
+if('serviceWorker' in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
